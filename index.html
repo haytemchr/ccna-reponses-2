@@ -1,0 +1,2829 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM CCNA 2 – SRWE v7.0</title>
+    <style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #1a0a2e 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 24px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 200px;
+    background: radial-gradient(ellipse, rgba(0,212,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 4px;
+    padding: 3px 10px;
+    margin-bottom: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  h1 {
+    font-size: clamp(20px, 4vw, 32px);
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .progress-bar-bg {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .score-live {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* VIES */
+  .lives-display {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .heart {
+    font-size: 16px;
+    transition: all 0.3s;
+  }
+  .heart.lost {
+    filter: grayscale(1);
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+
+  /* OVERLAY GAME OVER */
+  #gameover-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(6px);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 24px;
+  }
+  #gameover-overlay.show { display: flex; }
+  .go-icon { font-size: 64px; margin-bottom: 16px; animation: shake 0.5s ease; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)}
+  }
+  .go-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--red); }
+  .go-sub { color: var(--muted); font-size: 15px; margin-bottom: 12px; }
+  .go-stats {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 32px;
+    margin-bottom: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .go-stats span { color: var(--accent); font-size: 20px; font-weight: 700; }
+  .go-btn {
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--red), #c0392b);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .go-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  /* MAIN */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 24px 16px;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .question-card.answered-correct { border-color: var(--green); }
+  .question-card.answered-wrong { border-color: var(--red); }
+
+  .question-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .q-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 4px;
+    padding: 3px 8px;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+  .q-text {
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 500;
+  }
+  .q-note {
+    font-size: 12px;
+    color: var(--yellow);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  /* OPTIONS */
+  .options {
+    padding: 14px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--surface2);
+    user-select: none;
+  }
+  .option:hover:not(.locked) {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.04);
+  }
+  .option.selected:not(.locked) {
+    border-color: var(--accent2);
+    background: rgba(124,58,237,0.1);
+  }
+  .option.correct-answer {
+    border-color: var(--green) !important;
+    background: rgba(63,185,80,0.08) !important;
+  }
+  .option.wrong-answer {
+    border-color: var(--red) !important;
+    background: rgba(248,81,73,0.08) !important;
+  }
+  .option.locked { cursor: default; }
+
+  .opt-letter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    margin-top: 1px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .option.selected:not(.locked) .opt-letter { background: var(--accent2); color: #fff; }
+  .option.correct-answer .opt-letter { background: var(--green); color: #fff; }
+  .option.wrong-answer .opt-letter { background: var(--red); color: #fff; }
+
+  .opt-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  /* VALIDATE BTN */
+  .validate-btn {
+    display: none;
+    margin: 0 20px 18px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .validate-btn:hover { opacity: 0.85; }
+
+  /* FEEDBACK */
+  .feedback {
+    display: none;
+    margin: 0 20px 18px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .feedback.correct {
+    background: rgba(63,185,80,0.1);
+    border: 1px solid rgba(63,185,80,0.3);
+    color: var(--green);
+  }
+  .feedback.incorrect {
+    background: rgba(248,81,73,0.1);
+    border: 1px solid rgba(248,81,73,0.3);
+    color: var(--red);
+  }
+
+  /* RESULT SCREEN */
+  #result-screen {
+    display: none;
+    text-align: center;
+    padding: 48px 24px;
+  }
+  .result-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) 0deg, var(--accent2) 360deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .result-circle::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+  .result-score {
+    position: relative;
+    z-index: 1;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .result-title {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .result-sub {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 32px;
+  }
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 24px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .stat-val.green { color: var(--green); }
+  .stat-val.red { color: var(--red); }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .restart-btn {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .restart-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  /* SUBMIT ALL */
+  #submit-all-wrap {
+    text-align: center;
+    padding: 16px;
+  }
+  #submit-all {
+    padding: 14px 40px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  #submit-all:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  @media (max-width: 600px) {
+    .question-header { flex-direction: column; gap: 8px; }
+    .q-number { align-self: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">CCNA 2 · SRWE v7.0</div>
+  <h1>Examen Final du Cours <span>SRWE</span></h1>
+  <p class="subtitle">173 questions · QCM interactif · Recommençable</p>
+</header>
+
+<div id="gameover-overlay">
+  <div class="go-icon">💀</div>
+  <div class="go-title">3 erreurs — Recommence !</div>
+  <div class="go-sub">Tu as fait 3 fautes. Le QCM repart de zéro.</div>
+  <div class="go-stats">Tu en étais à la question <span id="go-q">—</span> / 173</div>
+  <button class="go-btn" onclick="restartQuiz()">🔄 Recommencer</button>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-fill"></div></div>
+  <span class="progress-label" id="prog-label">0 / 173</span>
+  <div class="lives-display" id="lives-display">
+    <span class="heart" id="heart-0">❤️</span>
+    <span class="heart" id="heart-1">❤️</span>
+    <span class="heart" id="heart-2">❤️</span>
+  </div>
+  <span class="score-live" id="score-live">Score : —</span>
+</div>
+
+<main id="quiz-main">
+  <div id="questions-container"></div>
+  <div id="submit-all-wrap">
+    <button id="submit-all" onclick="showResults()">Voir mes résultats</button>
+  </div>
+</main>
+
+<div id="result-screen">
+  <div class="result-circle"><span class="result-score" id="res-pct">—</span></div>
+  <div class="result-title" id="res-title">—</div>
+  <div class="result-sub" id="res-sub">—</div>
+  <div class="result-stats">
+    <div class="stat-box"><div class="stat-val green" id="res-good">—</div><div class="stat-lbl">Bonnes réponses</div></div>
+    <div class="stat-box"><div class="stat-val red" id="res-bad">—</div><div class="stat-lbl">Mauvaises réponses</div></div>
+    <div class="stat-box"><div class="stat-val" id="res-skip" style="color:var(--yellow)">—</div><div class="stat-lbl">Sans réponse</div></div>
+  </div>
+  <button class="restart-btn" onclick="restartQuiz()">🔄 Recommencer</button>
+</div>
+
+<script>
+const questions = [
+  {
+    "q": "Dans quelle situation un technicien utilise-t-il la commande de commutateur show interfaces ?",
+    "opts": [
+      "Pour déterminer l’adresse MAC d’un périphérique réseau directement connecté sur une interface donnée",
+      "Lorsque des paquets sont reçus d’un hôte donné qui est directement connecté",
+      "Lorsqu’un terminal peut atteindre les périphériques locaux, et non les périphériques distants",
+      "Pour déterminer si l’accès à distance est activé"
+    ],
+    "answer": [
+      1
+    ],
+    "num": 1
+  },
+  {
+    "q": "Faites correspondre le numéro d’étape à la séquence des étapes qui se produisent pendant le processus de basculement HSRP. (Les propositions ne doivent pas être toutes utilisées.)<p><img alt=\"\" class=\"aligncenter size-full wp-image-6446\" decoding=\"async\" fetchpriority=\"high\" height=\"446\" sizes=\"(max-width: 1221px) 100vw, 1221px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-16_102955.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-16_102955.jpg 1221w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-16_102955-300x110.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-16_102955-1024x374.jpg 1024w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-16_102955-768x281.jpg 768w\" width=\"1221\"/></p><table>\n<tbody>\n<tr>\n<td>Étape 1</td>\n<td>Le routeur de transfert échoue.</td>\n</tr>\n<tr>\n<td>Étape 2</td>\n<td>Le routeur en veille cesse de voir les messages Hello du routeur de transfert.</td>\n</tr>\n<tr>\n<td>Étape 3</td>\n<td>Le routeur de secours assume le rôle du routeur de transfert en utilisant à la fois les adresses IP et MAC du routeur virtuel.</td>\n</tr>\n</tbody>\n</table>",
+    "opts": [
+      "L’adresse du tronçon suivant est incorrecte.",
+      "Le réseau de destination est incorrect.",
+      "L’interface est incorrecte.",
+      "Le préfixe réseau est incorrect."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 2
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Un administrateur tente de configurer une route statique IPv6 sur le routeur R1 pour atteindre le réseau connecté au routeur R2. Après la saisie de la commande de la route statique, la connectivité au réseau est toujours défaillante. Quelle erreur a été effectuée dans la configuration de la route statique ?<figure aria-describedby=\"caption-attachment-2011\" class=\"wp-caption aligncenter\" id=\"attachment_2011\" style=\"width: 824px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 3\" class=\"size-full wp-image-2011\" decoding=\"async\" height=\"361\" sizes=\"(max-width: 824px) 100vw, 824px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221514.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221514.jpg 824w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221514-300x131.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221514-768x336.jpg 768w\" width=\"824\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2011\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 3</figcaption></figure>",
+    "opts": [
+      "L’adresse du tronçon suivant est incorrecte.",
+      "Le réseau de destination est incorrect.",
+      "L’interface est incorrecte.",
+      "Le préfixe réseau est incorrect."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 3
+  },
+  {
+    "q": "Un nouveau commutateur de couche 3 est connecté à un routeur et est en cours de configuration pour le routage InterVLAN. Quelles sont les trois étapes requises pour la configuration? (Choisissez trois propositions.)",
+    "opts": [
+      "Attribution des ports au VLAN natif",
+      "la mise en œuvre des protocoles de routage",
+      "Attribution de ports aux VLAN",
+      "Activation du routage IP",
+      "Création d’interfaces SVI",
+      "Installation d’une route statique",
+      "Modification du VLAN par défaut"
+    ],
+    "answer": [
+      2,
+      3,
+      4
+    ],
+    "multi": true,
+    "num": 4
+  },
+  {
+    "q": "Reportez-vous à l’illustration. En fonction de la configuration et de la sortie présentées, pourquoi manque-t-il le VLAN 99 ?<figure aria-describedby=\"caption-attachment-2012\" class=\"wp-caption aligncenter\" id=\"attachment_2012\" style=\"width: 804px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 5\" class=\"size-full wp-image-2012\" decoding=\"async\" height=\"498\" sizes=\"(max-width: 804px) 100vw, 804px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221532.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221532.jpg 804w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221532-300x186.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221532-768x476.jpg 768w\" width=\"804\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2012\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 5</figcaption></figure>",
+    "opts": [
+      "Parce qu’il y a un problème de câblage sur le VLAN 99",
+      "Parce que le VLAN 1 est activé et qu’il ne peut y avoir qu’un VLAN de gestion sur le commutateur",
+      "Parce que le VLAN 99 n’est pas un VLAN de gestion valide",
+      "Parce que le VLAN 99 n’a pas encore été créé"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 5
+  },
+  {
+    "q": "Quelles paires de modes d’agrégation établissent une liaison agrégée fonctionnelle entre deux commutateurs Cisco ? (Choisissez trois réponses.)",
+    "opts": [
+      "dynamic auto – dynamic auto",
+      "dynamic desirable – dynamic desirable",
+      "dynamic desirable – trunk",
+      "dynamic desirable – dynamic auto",
+      "access – dynamic auto",
+      "access – trunk"
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "multi": true,
+    "num": 6
+  },
+  {
+    "q": "Quel protocole ou technologie nécessite que les commutateurs soient en mode serveur ou client?",
+    "opts": [
+      "Protocole VTP",
+      "HSRP",
+      "EtherChannel",
+      "DTP"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 7
+  },
+  {
+    "q": "Examinez l’illustration. Après avoir essayé de saisir la configuration affichée dans le routeur RTA, un administrateur reçoit une erreur et les utilisateurs du VLAN 20 signalent qu’ils ne peuvent pas communiquer avec les utilisateurs du VLAN 30. Quelle est l’origine du problème ?<figure aria-describedby=\"caption-attachment-2013\" class=\"wp-caption aligncenter\" id=\"attachment_2013\" style=\"width: 633px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 8\" class=\"size-full wp-image-2013\" decoding=\"async\" height=\"267\" loading=\"lazy\" sizes=\"(max-width: 633px) 100vw, 633px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221548.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221548.jpg 633w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221548-300x127.jpg 300w\" width=\"633\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2013\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 8</figcaption></figure>",
+    "opts": [
+      "La commande no shutdown aurait dû être exécutée sur Fa0/0.20 et Fa0/0.30.",
+      "RTA utilise le même sous-réseau pour le VLAN 20 et le VLAN 30.",
+      "Fa0/0 ne contient aucune adresse à utiliser comme passerelle par défaut.",
+      "Dot1q ne prend pas en charge les sous-interfaces."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 8
+  },
+  {
+    "q": "Quels sont les deux modes VTP qui permettent la création, la modification et la suppression des VLAN sur le commutateur local ? (Choisissez deux propositions.)",
+    "opts": [
+      "client",
+      "distribution",
+      "principal",
+      "serveur",
+      "esclave",
+      "transparent"
+    ],
+    "answer": [
+      3,
+      5
+    ],
+    "multi": true,
+    "num": 9
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Un administrateur réseau configure R1 pour le routage inter-VLAN entre VLAN 10 et VLAN 20. Toutefois, les périphériques du VLAN 10 et du VLAN 20 ne peuvent pas communiquer. Selon la configuration de l’exposition, quelle est la cause possible du problème?<figure aria-describedby=\"caption-attachment-2014\" class=\"wp-caption aligncenter\" id=\"attachment_2014\" style=\"width: 667px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 10\" class=\"size-full wp-image-2014\" decoding=\"async\" height=\"253\" loading=\"lazy\" sizes=\"(max-width: 667px) 100vw, 667px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221606.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221606.jpg 667w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_221606-300x114.jpg 300w\" width=\"667\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2014\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 10</figcaption></figure>",
+    "opts": [
+      "L’encapsulation est mal configurée sur une sous-interface.",
+      "Une commande no shutdown doit être ajoutée dans chaque configuration de sous-interface.",
+      "La commande interface gigabitEthernet 0/0.1 est faux.",
+      "Le port Gi0/0 doit être configuré comme port de jonction."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 10
+  },
+  {
+    "q": "Un administrateur réseau est en train de configurer un WLAN. Pourquoi l’administrateur utiliserait-il un contrôleur WLAN?",
+    "opts": [
+      "pour centraliser la gestion de plusieurs réseaux WLAN",
+      "fournir un service prioritaire pour les applications sensibles au temps",
+      "pour réduire le risque d’ajout de points d’accès non autorisés au réseau",
+      "pour faciliter la configuration de groupe et la gestion de plusieurs WLAN via un WLC"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 11
+  },
+  {
+    "q": "Associez la description au type de VLAN correct. (Les options ne sont pas toutes utilisées.)<figure aria-describedby=\"caption-attachment-2015\" class=\"wp-caption aligncenter\" id=\"attachment_2015\" style=\"width: 908px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 12\" class=\"size-full wp-image-2015\" decoding=\"async\" height=\"895\" loading=\"lazy\" sizes=\"(max-width: 908px) 100vw, 908px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222545.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222545.jpg 908w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222545-300x296.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222545-768x757.jpg 768w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222545-64x64.jpg 64w\" width=\"908\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2015\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 12</figcaption></figure><p><img alt=\"\" class=\"aligncenter size-full wp-image-6439\" decoding=\"async\" height=\"686\" loading=\"lazy\" sizes=\"(max-width: 1177px) 100vw, 1177px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_185331.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_185331.jpg 1177w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_185331-300x175.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_185331-1024x597.jpg 1024w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_185331-768x448.jpg 768w\" width=\"1177\"/></p><table>\n<tbody>\n<tr>\n<td>VLAN par défaut</td>\n<td>tous les ports de commutateur sont attribués à ce VLAN après le démarrage initial du commutateur</td>\n</tr>\n<tr>\n<td>réseaux locaux virtuels (VLAN) de données</td>\n<td>configuration destinée à acheminer le trafic généré par l’utilisateur</td>\n</tr>\n<tr>\n<td>réseau local virtuel (VLAN) natif</td>\n<td>acheminement du trafic non étiqueté</td>\n</tr>\n<tr>\n<td>réseau local virtuel de gestion</td>\n<td>une adresse IP et un masque de sous-réseau sont attribués à ce VLAN, ce qui permet l’accès au commutateur via HTTP, Telnet, SSH ou SNMP</td>\n</tr>\n</tbody>\n</table><div class=\"message_box announce\"><p><strong>Explication :</strong> Un VLAN de données est configuré pour transporter le trafic généré par l’utilisateur. Un VLAN par défaut est le VLAN auquel appartiennent tous les ports de commutateur après le démarrage initial d’un commutateur chargeant la configuration par défaut. Un VLAN natif est affecté à un port de jonction 802.1Q et le trafic non balisé y est placé. Un VLAN de gestion est tout VLAN configuré pour accéder aux capacités de gestion d’un commutateur. Une adresse IP et un masque de sous-réseau lui sont attribués, ce qui permet de gérer le commutateur via HTTP, Telnet, SSH ou SNMP.</p></div>",
+    "opts": [
+      "SW1 abandonne la trame car il ne connaît pas l’adresse MAC de destination.",
+      "SW1 diffuse la trame sur tous les ports de SW1, à l’exception du port d’entrée de la trame dans le commutateur.",
+      "SW1 diffuse la trame sur tous les ports du commutateur, à l’exception du port interconnecté au commutateur SW2 et du port d’entrée de la trame dans le commutateur.",
+      "SW1 transmet la trame directement à SW2. SW2 diffuse la trame sur tous les ports connectés à SW2, à l’exception du port d’entrée de la trame dans le commutateur."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 12
+  },
+  {
+    "q": "Examinez l’illustration. Comment une trame envoyée depuis PCA est-elle transmise à PCC si la table d’adresses MAC du commutateur SW1 est vide ?<figure aria-describedby=\"caption-attachment-2016\" class=\"wp-caption aligncenter\" id=\"attachment_2016\" style=\"width: 458px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 13\" class=\"size-full wp-image-2016\" decoding=\"async\" height=\"266\" loading=\"lazy\" sizes=\"(max-width: 458px) 100vw, 458px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222651.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222651.jpg 458w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222651-300x174.jpg 300w\" width=\"458\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2016\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 13</figcaption></figure>",
+    "opts": [
+      "SW1 abandonne la trame car il ne connaît pas l’adresse MAC de destination.",
+      "SW1 diffuse la trame sur tous les ports de SW1, à l’exception du port d’entrée de la trame dans le commutateur.",
+      "SW1 diffuse la trame sur tous les ports du commutateur, à l’exception du port interconnecté au commutateur SW2 et du port d’entrée de la trame dans le commutateur.",
+      "SW1 transmet la trame directement à SW2. SW2 diffuse la trame sur tous les ports connectés à SW2, à l’exception du port d’entrée de la trame dans le commutateur."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 13
+  },
+  {
+    "q": "Associez l’état de la liaison au statut d’interface et de protocole. (Les options ne sont pas toutes utilisées.)<p><img alt=\"\" class=\"aligncenter size-full wp-image-6441\" decoding=\"async\" height=\"375\" loading=\"lazy\" sizes=\"(max-width: 1003px) 100vw, 1003px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_201613.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_201613.jpg 1003w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_201613-300x112.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_201613-768x287.jpg 768w\" width=\"1003\"/></p><table>\n<tbody>\n<tr>\n<td>operational</td>\n<td>up/up</td>\n</tr>\n<tr>\n<td>problème de couche 1</td>\n<td>down/down</td>\n</tr>\n<tr>\n<td>problème de couche 2</td>\n<td>up/down</td>\n</tr>\n<tr>\n<td>désactivé</td>\n<td>Désactivé par un administrateur</td>\n</tr>\n</tbody>\n</table>",
+    "opts": [
+      "Configurer SSH.",
+      "Configurer Telnet.",
+      "Configurer une ACL et l’appliquer aux lignes VTY.",
+      "Configurez 802.1x."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 14
+  },
+  {
+    "q": "Quel est le moyen d’avoir une configuration sécurisée pour l’accès à distance à un appareil sur le réseau ?",
+    "opts": [
+      "Configurer SSH.",
+      "Configurer Telnet.",
+      "Configurer une ACL et l’appliquer aux lignes VTY.",
+      "Configurez 802.1x."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 15
+  },
+  {
+    "q": "Examinez l’illustration. L’hôte A a envoyé un paquet à l’hôte B. Quelles sont les adresses IP et MAC source sur le paquet lorsqu’il atteint l’hôte B ?<figure aria-describedby=\"caption-attachment-2018\" class=\"wp-caption aligncenter\" id=\"attachment_2018\" style=\"width: 884px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 16\" class=\"size-full wp-image-2018\" decoding=\"async\" height=\"261\" loading=\"lazy\" sizes=\"(max-width: 884px) 100vw, 884px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222840.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222840.jpg 884w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222840-300x89.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_222840-768x227.jpg 768w\" width=\"884\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2018\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 16</figcaption></figure>",
+    "opts": [
+      "MAC source : 00E0.FE10.17A3 IP source : 192.168.1.1",
+      "MAC source : 00E0.FE10.17A3 IP source : 10.1.1.10",
+      "MAC source : 00E0.FE91.7799 IP source : 192.168.1.1",
+      "MAC source : 00E0.FE91.7799 IP source : 10.1.1.10",
+      "MAC source : 00E0.FE91.7799 IP source : 10.1.1.1"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 16
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Quels sont les rôles possibles pour les ports A, B, C et D dans ce réseau RSTP ?<br/>\n<img alt=\"\" class=\"aligncenter size-full wp-image-2088\" decoding=\"async\" height=\"383\" loading=\"lazy\" sizes=\"(max-width: 412px) 100vw, 412px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_164220.png\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_164220.png 412w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_164220-300x279.png 300w\" width=\"412\"/>",
+    "opts": [
+      "Désigné, racine, alternatif, racine",
+      "Désigné, alternatif, racine, racine",
+      "Alternatif, désigné, racine, racine",
+      "Alternatif, racine, désigné, racine"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 17
+  },
+  {
+    "q": "Plusieurs actions peuvent pallier une attaque de VLAN. Citez-en trois. (Choisissez trois propositions.)",
+    "opts": [
+      "Activer la fonction de protection BPDU.",
+      "Utiliser des VLAN privés.",
+      "Activer manuellement le trunking.",
+      "Faire d’un VLAN inutilisé le VLAN natif.",
+      "Désactiver le protocole DTP.",
+      "Activer la fonction de protection de source."
+    ],
+    "answer": [
+      2,
+      3,
+      4
+    ],
+    "multi": true,
+    "num": 18
+  },
+  {
+    "q": "Quelle méthode de chiffrement sans fil offre la meilleure sécurité ?",
+    "opts": [
+      "WPA2 avec AES",
+      "WPA2 avec TKIP",
+      "WEP",
+      "WPA"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 19
+  },
+  {
+    "q": "Après qu’un hôte a généré une adresse IPv6 à l’aide du processus DHCPv6 ou SLAAC, comment l’hôte vérifie-t-il que l’adresse est unique et donc utilisable?",
+    "opts": [
+      "L’hôte envoie un message de demande d’écho ICMPv6 à l’adresse DHCPv6 ou SLAAC apprise et si aucune réponse n’est renvoyée, l’adresse est considérée comme unique.",
+      "L’hôte vérifie le cache du voisin local pour l’adresse apprise et si l’adresse n’est pas mise en cache, il est considéré comme unique.",
+      "L’hôte envoie une diffusion ARP vers le lien local et si aucun hôte n’envoie de réponse, l’adresse est considérée comme unique.",
+      "L’hôte envoie un message de sollicitation de voisin ICMPv6 à l’adresse DHCP ou SLAAC apprise et si aucune annonce de voisin n’est renvoyée, l’adresse est considérée comme unique."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 20
+  },
+  {
+    "q": "Un administrateur tente de supprimer des configurations d’un commutateur. Après avoir exécuté la commande erase startup-config et rechargé le commutateur, l’administrateur constate que les VLAN 10 et 100 existent toujours dans le commutateur. Pourquoi ces VLAN n’ont-ils pas été supprimés ?",
+    "opts": [
+      "Ces VLAN étant enregistrés dans un fichier appelé vlan.dat qui se trouve dans la mémoire Flash, ce fichier doit être supprimé manuellement.",
+      "Ces VLAN ne peuvent pas être supprimés, sauf si le commutateur est en mode client VTP.",
+      "Ces VLAN peuvent être uniquement supprimés du commutateur au moyen des commandes no vlan 10 et no vlan 100 .",
+      "Ces VLAN sont des VLAN par défaut et ne peuvent pas être supprimés."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 21
+  },
+  {
+    "q": "Examinez l’illustration. Un administrateur réseau configure le routage inter-VLAN sur un réseau. Pour l’instant, un seul VLAN est utilisé, mais d’autres seront ajoutés prochainement. Quel est le rôle du paramètre manquant, indiqué par un point d’interrogation mis en surbrillance dans l’illustration ?<figure aria-describedby=\"caption-attachment-2019\" class=\"wp-caption aligncenter\" id=\"attachment_2019\" style=\"width: 493px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 22\" class=\"size-full wp-image-2019\" decoding=\"async\" height=\"464\" loading=\"lazy\" sizes=\"(max-width: 493px) 100vw, 493px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_223727.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_223727.jpg 493w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_223727-300x282.jpg 300w\" width=\"493\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2019\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 22</figcaption></figure>",
+    "opts": [
+      "Il identifie le numéro du VLAN.",
+      "Il identifie la sous-interface.",
+      "Il identifie le numéro du VLAN natif.",
+      "Il identifie le type d’encapsulation utilisé.",
+      "Il identifie le nombre d’hôtes autorisés sur l’interface."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 22
+  },
+  {
+    "q": "Après avoir attaché quatre PC aux ports du commutateur, configuré le SSID et défini les propriétés d’authentification pour un petit réseau de bureau, un technicien teste avec succès la connectivité de tous les PC connectés au commutateur et au WLAN. Un pare-feu est ensuite configuré sur le périphérique avant de le connecter à Internet. Quel type de périphérique réseau inclut toutes les fonctionnalités décrites?",
+    "opts": [
+      "commutateur",
+      "pare-feu",
+      "point d’accès sans fil autonome",
+      "routeur sans fil"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 23
+  },
+  {
+    "q": "Associez les types de message DHCP à l’ordre du processus DHCPv4. (Les options ne doivent pas être toutes utilisées.)<p><img alt=\"\" class=\"aligncenter size-full wp-image-6437\" decoding=\"async\" height=\"373\" loading=\"lazy\" sizes=\"(max-width: 915px) 100vw, 915px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_161502.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_161502.jpg 915w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_161502-300x122.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-15_161502-768x313.jpg 768w\" width=\"915\"/></p><table>\n<tbody>\n<tr>\n<td>Étape 1</td>\n<td>DHCPDISCOVER</td>\n</tr>\n<tr>\n<td>Étape 2</td>\n<td>DHCPOFFER</td>\n</tr>\n<tr>\n<td>Étape 3</td>\n<td>DHCPREQUEST</td>\n</tr>\n<tr>\n<td>Étape 4</td>\n<td>DHCPACK</td>\n</tr>\n</tbody>\n</table>",
+    "opts": [
+      "Les paquets dont le réseau de destination n’est ni 10.10.0.0/16 ni 10.20.0.0/16, ou dont le réseau de destination n’est pas connecté directement seront transférés à Internet.",
+      "Les paquets reçus depuis Internet seront transférés à l’un des LAN connectés à R1 ou à R2.",
+      "Les paquets destinés aux réseaux qui ne figurent pas dans la table de routage de HQ seront abandonnés.",
+      "Les paquets provenant du réseau 10.10.0.0/16 seront transférés au réseau 10.20.0.0/16, et les paquets provenant du réseau 10.20.0.0/16 seront transférés au réseau 10.10.0.0/16."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 24
+  },
+  {
+    "q": "Examinez l’illustration. En plus des routes statiques qui dirigent le trafic vers les réseaux 10.10.0.0/16 et 10.20.0.0/16, le routeur HQ est configuré avec la commande suivante :<pre>ip route 0.0.0.0 0.0.0.0 serial 0/1/1</pre><p><strong>Quel est l’objectif de cette commande ?</strong></p><figure aria-describedby=\"caption-attachment-2021\" class=\"wp-caption aligncenter\" id=\"attachment_2021\" style=\"width: 737px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 25\" class=\"size-full wp-image-2021\" decoding=\"async\" height=\"462\" loading=\"lazy\" sizes=\"(max-width: 737px) 100vw, 737px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_224526.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_224526.jpg 737w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_224526-300x188.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_224526-320x200.jpg 320w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_224526-350x220.jpg 350w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_224526-255x160.jpg 255w\" width=\"737\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2021\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 25</figcaption></figure>",
+    "opts": [
+      "Les paquets dont le réseau de destination n’est ni 10.10.0.0/16 ni 10.20.0.0/16, ou dont le réseau de destination n’est pas connecté directement seront transférés à Internet.",
+      "Les paquets reçus depuis Internet seront transférés à l’un des LAN connectés à R1 ou à R2.",
+      "Les paquets destinés aux réseaux qui ne figurent pas dans la table de routage de HQ seront abandonnés.",
+      "Les paquets provenant du réseau 10.10.0.0/16 seront transférés au réseau 10.20.0.0/16, et les paquets provenant du réseau 10.20.0.0/16 seront transférés au réseau 10.10.0.0/16."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 25
+  },
+  {
+    "q": "Examinez l’illustration. Quelle adresse MAC de destination est utilisée lorsque des trames sont envoyées depuis la station de travail vers la passerelle par défaut ?<figure aria-describedby=\"caption-attachment-2022\" class=\"wp-caption aligncenter\" id=\"attachment_2022\" style=\"width: 606px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 26\" class=\"size-full wp-image-2022\" decoding=\"async\" height=\"560\" loading=\"lazy\" sizes=\"(max-width: 606px) 100vw, 606px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_225318.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_225318.jpg 606w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_225318-300x277.jpg 300w\" width=\"606\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2022\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 26</figcaption></figure>",
+    "opts": [
+      "Les adresses MAC du routeur de transfert et du routeur en veille.",
+      "L’adresse MAC du routeur de transfert",
+      "L’adresse MAC du routeur en veille",
+      "L’adresse MAC du routeur virtuel"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 26
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Un administrateur réseau a relié deux commutateurs via la technologie EtherChannel. Si le protocole STP fonctionne, quel sera le résultat final ?<figure aria-describedby=\"caption-attachment-2023\" class=\"wp-caption aligncenter\" id=\"attachment_2023\" style=\"width: 770px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 27\" class=\"size-full wp-image-2023\" decoding=\"async\" height=\"257\" loading=\"lazy\" sizes=\"(max-width: 770px) 100vw, 770px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_225512.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_225512.jpg 770w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_225512-300x100.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_225512-768x256.jpg 768w\" width=\"770\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2023\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 27</figcaption></figure>",
+    "opts": [
+      "Les commutateurs équilibreront la charge et utiliseront les deux EtherChannels pour transférer les paquets.",
+      "La boucle générée créera une tempête de diffusion.",
+      "STP bloquera une des liaisons redondantes.",
+      "Les deux canaux de port seront fermés."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 27
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Quelle route statique un technicien informatique doit-il saisir pour créer une route de secours vers le réseau 172.16.1.0 qui sera utilisée uniquement en cas de défaillance de la route principale associée à RIP ?<figure aria-describedby=\"caption-attachment-2024\" class=\"wp-caption aligncenter\" id=\"attachment_2024\" style=\"width: 696px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 28\" class=\"size-full wp-image-2024\" decoding=\"async\" height=\"404\" loading=\"lazy\" sizes=\"(max-width: 696px) 100vw, 696px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_225649.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_225649.jpg 696w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_225649-300x174.jpg 300w\" width=\"696\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2024\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 28</figcaption></figure>",
+    "opts": [
+      "ip route 172.16.1.0 255.255.255.0 s0/0/0 121",
+      "ip route 172.16.1.0 255.255.255.0 s0/0/0 111",
+      "ip route 172.16.1.0 255.255.255.0 s0/0/0 91",
+      "ip route 172.16.1.0 255.255.255.0 s0/0/0"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 28
+  },
+  {
+    "q": "Quel est l’effet de l’entrée de la commande de configuration shutdown sur un commutateur?",
+    "opts": [
+      "Il active portfast sur une interface de commutateur spécifique.",
+      "Il désactive un port inutilisé.",
+      "Il désactive le DTP sur une interface non-trunking.",
+      "Il active la garde BPDU sur un port spécifique."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 29
+  },
+  {
+    "q": "Quelles sont les trois normes Wi-Fi fonctionnant dans la plage de fréquences 2,4 GHz ? (Choisissez trois réponses.)",
+    "opts": [
+      "802.11b",
+      "802.11a",
+      "802.11ac",
+      "802.11n",
+      "802.11g"
+    ],
+    "answer": [
+      0,
+      3,
+      4
+    ],
+    "multi": true,
+    "num": 30
+  },
+  {
+    "q": "Un technicien réseau dépanne un réseau sans fil venant d’être déployé et utilisant les normes 802.11 les plus récentes. Lorsque les utilisateurs accèdent à des services gourmands en bande passante tels que la vidéo sur Internet, les performances du réseau sans fil sont médiocres. Pour améliorer les performances, le technicien réseau décide de configurer un SSID avec une bande de fréquences de 5 GHz et de former les utilisateurs à employer ce SSID pour les services multimédias de transmission en continu. En quoi cette solution permet-elle d’améliorer les performances du réseau sans fil pour ce type de service ?",
+    "opts": [
+      "La bande 5 GHz offre une plage plus étendue et est donc susceptible de ne pas comporter d’interférences.",
+      "La bande 5 GHz offre davantage de canaux et est moins encombrée que la bande 2,4 GHz. Elle convient donc mieux à la transmission multimédia en continu.",
+      "Obliger les utilisateurs à passer à la bande 5 GHz pour la transmission multimédia en continu est peu pratique et limite le nombre d’utilisateurs accédant à ces services.",
+      "Les seuls utilisateurs pouvant basculer vers la bande 5 GHz sont ceux disposant des cartes réseau les plus récentes, ce qui permet de limiter l’utilisation."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 31
+  },
+  {
+    "q": "Sélectionnez les trois modes d’établissement de canaux PAgP. (Choisissez trois propositions.)",
+    "opts": [
+      "actif",
+      "étendu",
+      "Activé",
+      "desirable",
+      "automatique",
+      "passif"
+    ],
+    "answer": [
+      2,
+      3,
+      4
+    ],
+    "multi": true,
+    "num": 32
+  },
+  {
+    "q": "Reportez-vous à l’illustration. L’administrateur réseau est en train de configurer la fonction de sécurité du port sur le commutateur SWC. L’administrateur a émis la commande show port-security interface fa 0/2 pour vérifier la configuration. Que peut-on conclure de la sortie qui est montrée? (Choisissez trois propositions.)<figure aria-describedby=\"caption-attachment-2025\" class=\"wp-caption aligncenter\" id=\"attachment_2025\" style=\"width: 491px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 32\" class=\"size-full wp-image-2025\" decoding=\"async\" height=\"283\" loading=\"lazy\" sizes=\"(max-width: 491px) 100vw, 491px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_230812.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_230812.jpg 491w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_230812-300x173.jpg 300w\" width=\"491\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2025\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 32</figcaption></figure>",
+    "opts": [
+      "Le port est configuré en tant que liaison de trunk.",
+      "Les violations de sécurité entraîneront l’arrêt immédiat de ce port.",
+      "Ce port est actuellement en service.",
+      "Le mode de port de commutation pour cette interface est le mode d’accès.",
+      "Trois violations de sécurité ont été détectées sur cette interface.",
+      "Aucun périphérique n’est actuellement connecté à ce port."
+    ],
+    "answer": [
+      1,
+      2,
+      3
+    ],
+    "multi": true,
+    "num": 33
+  },
+  {
+    "q": "Quel protocole doit être désactivé pour pallier les attaques de VLAN ?",
+    "opts": [
+      "CDP",
+      "STP",
+      "DTP",
+      "ARP"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 34
+  },
+  {
+    "q": "Quelle technique d’atténuation empêcherait les serveurs malveillants de fournir de faux paramètres de configuration IP aux clients ?",
+    "opts": [
+      "mise en œuvre des solutions de sécurisation des ports",
+      "mise en œuvre de la sécurité des ports sur les ports périphériques",
+      "désactivation des ports CDP sur les ports périphériques",
+      "activation de l’espionnage DHCP"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 35
+  },
+  {
+    "q": "Quelle méthode d’attribution de préfixe IPv6 repose sur le préfixe contenu dans les messages RA?",
+    "opts": [
+      "statique",
+      "DHCPv6 dynamique",
+      "SLAAC",
+      "EUI-64"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 36
+  },
+  {
+    "q": "Un analyste de la cybersécurité utilise l’outil macof pour évaluer la configuration des commutateurs déployés dans le réseau de base d’une organisation. Quel type d’attaque LAN l’analyste cible-t-il au cours de cette évaluation?",
+    "opts": [
+      "Usurpation DHCP (ou spoofing)",
+      "Sauts VLAN",
+      "Débordement de la table d’adresses IP",
+      "Double marquage VLAN"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 37
+  },
+  {
+    "q": "Au cours du processus AAA, quand l’autorisation est-elle implémentée ?",
+    "opts": [
+      "dès que la fonction de traçabilité et d’audit AAA a reçu des rapports détaillés",
+      "immédiatement après une authentification réussie auprès d’une source de données AAA",
+      "aussitôt qu’un client AAA a envoyé des informations d’authentification à un serveur centralisé",
+      "dès que les ressources accessibles à un utilisateur ont été déterminées"
+    ],
+    "answer": [
+      1
+    ],
+    "num": 38
+  },
+  {
+    "q": "Examinez l’illustration. Un ingénieur réseau configure le routage IPv6 sur le réseau. Quelle commande exécutée sur le routeur HQ permet de configurer une route par défaut vers Internet en vue de transférer les paquets vers un réseau de destination IPv6 qui n’est pas répertorié dans la table de routage ?​<figure aria-describedby=\"caption-attachment-2026\" class=\"wp-caption aligncenter\" id=\"attachment_2026\" style=\"width: 741px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 39\" class=\"size-full wp-image-2026\" decoding=\"async\" height=\"459\" loading=\"lazy\" sizes=\"(max-width: 741px) 100vw, 741px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_231809.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_231809.jpg 741w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_231809-300x186.jpg 300w\" width=\"741\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2026\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 39</figcaption></figure>",
+    "opts": [
+      "ipv6 route ::/0 serial 0/0/0",
+      "ipv6 route ::/0 serial 0/1/1",
+      "ipv6 route ::1/0 serial 0/1/1",
+      "ip route 0.0.0.0 0.0.0.0 serial 0/1/1"
+    ],
+    "answer": [
+      1
+    ],
+    "num": 39
+  },
+  {
+    "q": "Quel type de route statique est configuré avec une plus grande distance administrative pour fournir une route de secours vers une route associée à un protocole de routage dynamique ?",
+    "opts": [
+      "route statique flottante",
+      "Route statique récapitulative",
+      "Route statique par défaut",
+      "route statique standard"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 40
+  },
+  {
+    "q": "Quelle réponse indique une route statique par défaut IPv4 correctement configurée ?",
+    "opts": [
+      "ip route 0.0.0.0 255.255.255.255 S0/0/0",
+      "ip route 0.0.0.0 255.255.255.0 S0/0/0",
+      "ip route 0.0.0.0 255.0.0.0 S0/0/0",
+      "ip route 0.0.0.0 0.0.0.0 S0/0/0"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 41
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Quelle commande de route statique peut être entrée sur R1 pour transférer le trafic vers le réseau local connecté à R2?<figure aria-describedby=\"caption-attachment-2027\" class=\"wp-caption aligncenter\" id=\"attachment_2027\" style=\"width: 786px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 42\" class=\"size-full wp-image-2027\" decoding=\"async\" height=\"343\" loading=\"lazy\" sizes=\"(max-width: 786px) 100vw, 786px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232325.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232325.jpg 786w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232325-300x131.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232325-768x335.jpg 768w\" width=\"786\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2027\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 42</figcaption></figure>",
+    "opts": [
+      "ipv6 route 2001:db8:12:10::/64 S0/0/0 fe80::2",
+      "ipv6 route 2001:db8:12:10::/64 S0/0/1 2001:db8:12:10::1",
+      "ipv6 route 2001:db8:12:10::/64 S0/0/0",
+      "ipv6 route 2001:db8:12:10::/64 S0/0/1 fe80::2"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 42
+  },
+  {
+    "q": "Examinez l’illustration. Quelle métrique permet de transférer un paquet de données avec l’adresse de destination IPv6 2001:DB8:ACAD:E:240:BFF:FED4:9DD2 ?<figure aria-describedby=\"caption-attachment-2028\" class=\"wp-caption aligncenter\" id=\"attachment_2028\" style=\"width: 480px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 43\" class=\"size-full wp-image-2028\" decoding=\"async\" height=\"488\" loading=\"lazy\" sizes=\"(max-width: 480px) 100vw, 480px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232532.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232532.jpg 480w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232532-295x300.jpg 295w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232532-64x64.jpg 64w\" width=\"480\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2028\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 43</figcaption></figure>",
+    "opts": [
+      "90",
+      "128",
+      "2170112",
+      "2681856",
+      "2682112",
+      "3193856"
+    ],
+    "answer": [
+      4
+    ],
+    "num": 43
+  },
+  {
+    "q": "Examinez l’illustration. Le routeur R1 entretient une relation de voisinage OSPF avec le routeur du FAI sur le réseau 192.168.0.32. La liaison réseau 192.168.0.36 doit servir de liaison de secours si la liaison OSPF tombe en panne. La commande de route statique flottante ip route 0.0.0.0 0.0.0.0 S0/0/1 100 a été exécutée sur R1 et, à présent, le trafic utilise la liaison de secours même lorsque la liaison OSPF est activée et opérationnelle. Quelle modification doit être apportée à la commande de route statique afin que le trafic utilise obligatoirement la liaison OSPF lorsque celle-ci est active ?<figure aria-describedby=\"caption-attachment-2029\" class=\"wp-caption aligncenter\" id=\"attachment_2029\" style=\"width: 638px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 44\" class=\"size-full wp-image-2029\" decoding=\"async\" height=\"313\" loading=\"lazy\" sizes=\"(max-width: 638px) 100vw, 638px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232636.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232636.jpg 638w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232636-300x147.jpg 300w\" width=\"638\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2029\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 44</figcaption></figure>",
+    "opts": [
+      "Configuration du réseau de destination sur 192.168.0.34.",
+      "Ajout de l’adresse voisine du tronçon suivant, à savoir 192.168.0.36.",
+      "Réglage de la distance administrative sur 1.",
+      "Réglage de la distance administrative sur 120."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 44
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Quelle route a été configurée comme route statique vers un réseau spécifique en utilisant l’adresse du tronçon suivant ?<figure aria-describedby=\"caption-attachment-2030\" class=\"wp-caption aligncenter\" id=\"attachment_2030\" style=\"width: 443px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 45\" class=\"size-full wp-image-2030\" decoding=\"async\" height=\"190\" loading=\"lazy\" sizes=\"(max-width: 443px) 100vw, 443px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232818.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232818.jpg 443w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232818-300x129.jpg 300w\" width=\"443\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2030\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 45</figcaption></figure>",
+    "opts": [
+      "C 10.16.2.0/24 is directly connected, Serial0/0/0",
+      "S 0.0.0.0/0 [1/0] via 10.16.2.2",
+      "S 10.17.2.0/24 is directly connected, Serial 0/0/0",
+      "S 10.17.2.0/24 [1/0] via 10.16.2.2"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 45
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Quel trunk ne transmettra aucun trafic au terme du processus de sélection de pont racine ?<figure aria-describedby=\"caption-attachment-2031\" class=\"wp-caption aligncenter\" id=\"attachment_2031\" style=\"width: 619px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 46\" class=\"size-full wp-image-2031\" decoding=\"async\" height=\"480\" loading=\"lazy\" sizes=\"(max-width: 619px) 100vw, 619px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232945.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232945.jpg 619w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_232945-300x233.jpg 300w\" width=\"619\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2031\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 46</figcaption></figure>",
+    "opts": [
+      "Trunk1",
+      "Trunk2",
+      "Trunk3",
+      "Trunk4"
+    ],
+    "answer": [
+      1
+    ],
+    "num": 46
+  },
+  {
+    "q": "Quels sont les deux types de protocoles STP pouvant générer des flux de trafic non optimaux parce qu’ils ne supposent qu’une seule instance Spanning Tree pour le réseau ponté entier ? (Choisissez deux réponses.)",
+    "opts": [
+      "MSTP",
+      "STP",
+      "RSTP",
+      "PVST+",
+      "Rapid PVST+"
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "multi": true,
+    "num": 47
+  },
+  {
+    "q": "Pour obtenir un aperçu de l’état du mode Spanning Tree d’un réseau commuté, un technicien réseau exécute la commande show spanning-tree sur un commutateur. Quelles informations cette commande permet-elle d’afficher ? (Choisissez deux réponses.)",
+    "opts": [
+      "L’adresse IP de l’interface VLAN de gestion.",
+      "L’ID de pont racine.",
+      "Le statut des ports VLAN natifs.",
+      "Le rôle des ports sur tous les VLAN.",
+      "Le nombre de diffusions reçues sur chaque port racine."
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "multi": true,
+    "num": 48
+  },
+  {
+    "q": "Examinez l’illustration. Quelles sont les deux conclusions pouvant être tirées du résultat ? (Choisissez deux réponses.)<figure aria-describedby=\"caption-attachment-2032\" class=\"wp-caption aligncenter\" id=\"attachment_2032\" style=\"width: 761px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 49\" class=\"size-full wp-image-2032\" decoding=\"async\" height=\"456\" loading=\"lazy\" sizes=\"(max-width: 761px) 100vw, 761px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_233605.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_233605.jpg 761w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_233605-300x180.jpg 300w\" width=\"761\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2032\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 49</figcaption></figure>",
+    "opts": [
+      "Le canal de port est un canal de couche 3.",
+      "La méthode d’équilibrage de charge utilisée est le port source vers le port de destination.",
+      "La liaison EtherChannel est en panne.",
+      "Le groupement est pleinement opérationnel.",
+      "L’ID de canal de port correspond à 2."
+    ],
+    "answer": [
+      2,
+      4
+    ],
+    "multi": true,
+    "num": 49
+  },
+  {
+    "q": "Quelle action se déroule lorsqu’une trame entrant dans un commutateur a une adresse MAC de destination monodiffusion apparaissant dans la table d’adresses MAC?",
+    "opts": [
+      "Le commutateur réinitialise le minuteur d’actualisation sur toutes les entrées de table d’adresses MAC.",
+      "Le commutateur met à jour le minuteur d’actualisation de l’entrée.",
+      "Le commutateur transmet la trame à tous les ports, sauf au port d’arrivée.",
+      "Le commutateur transmet le cadre hors du port spécifié."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 50
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Un administrateur réseau a ajouté un nouveau sous-réseau au réseau et veut que les hôtes du sous-réseau reçoivent des adresses IPv4 du serveur DHCPv4.Quelles commandes permettent aux hôtes du nouveau sous-réseau de recevoir des adresses du serveur DHCPv4 ? (Choisissez deux réponses.)<figure aria-describedby=\"caption-attachment-2035\" class=\"wp-caption aligncenter\" id=\"attachment_2035\" style=\"width: 742px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 51\" class=\"size-full wp-image-2035\" decoding=\"async\" height=\"399\" loading=\"lazy\" sizes=\"(max-width: 742px) 100vw, 742px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_235737.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_235737.jpg 742w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_235737-150x81.jpg 150w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_235737-450x242.jpg 450w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_235737-300x161.jpg 300w\" width=\"742\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2035\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 51</figcaption></figure>",
+    "opts": [
+      "R1(config)# interface G0/0",
+      "R1(config)# interface G0/1",
+      "R1(config-if)# ip helper-address 10.1.0.254",
+      "R2(config-if)# ip helper-address 10.2.0.250",
+      "R1(config-if)# ip helper-address 10.2.0.250",
+      "R2(config)# interface G0/0"
+    ],
+    "answer": [
+      0,
+      4
+    ],
+    "multi": true,
+    "num": 51
+  },
+  {
+    "q": "Quelle action prend un client DHCPv4 s’il reçoit plus d’un DHCPOFFER de plusieurs serveurs DHCP?",
+    "opts": [
+      "Il envoie un DHCPNAK et recommence le processus DHCP.",
+      "Il envoie un DHCPREQUEST qui identifie l’offre de location que le client accepte.",
+      "Il rejette les deux offres et envoie un nouveau DHCPDISCOVER.",
+      "Il accepte les deux messages DHCPOFFER et envoie un DHCPACK."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 52
+  },
+  {
+    "q": "Examinez l’illustration. Si les adresses IP du routeur de passerelle par défaut et du serveur de noms de domaine (DNS) sont correctes, quel est le problème de cette configuration ?<figure aria-describedby=\"caption-attachment-2034\" class=\"wp-caption aligncenter\" id=\"attachment_2034\" style=\"width: 744px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 53\" class=\"size-full wp-image-2034\" decoding=\"async\" height=\"220\" loading=\"lazy\" sizes=\"(max-width: 744px) 100vw, 744px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_235457.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_235457.jpg 744w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-19_235457-300x89.jpg 300w\" width=\"744\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2034\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français</figcaption></figure>",
+    "opts": [
+      "Les commandes default-router et dns-server doivent être configurées avec des masques de sous-réseau.",
+      "L’adresse IP du serveur de noms de domaine (DNS) ne figure pas dans la liste d’adresses exclues.",
+      "L’adresse IP du routeur de passerelle par défaut ne figure pas dans la liste d’adresses exclues.",
+      "Le serveur de noms de domaine (DNS) et le routeur de passerelle par défaut doivent faire partie du même sous-réseau."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 53
+  },
+  {
+    "q": "Les utilisateurs de la succursale ont pu accéder à un site le matin, mais n’ont pas eu de connectivité avec le site depuis l’heure du déjeuner. Que faut-il faire ou vérifier?",
+    "opts": [
+      "Vérifiez la configuration sur l’itinéraire statique flottant et ajustez l’AD.",
+      "Utilisez la commande « show ip interface brief » pour voir si une interface est en panne.",
+      "Créez un itinéraire statique flottant vers ce réseau.",
+      "Vérifiez que la route statique vers le serveur est présente dans la table de routage."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 54
+  },
+  {
+    "q": "Associez la caractéristique de transmission à son type. (Les options ne sont pas toutes utilisées.)<figure aria-describedby=\"caption-attachment-2033\" class=\"wp-caption aligncenter\" id=\"attachment_2033\" style=\"width: 910px\"><img alt=\"CCNA 2 ENSA (Version 7.00) - Examen final ENSAv7 Réponses Français 55\" class=\"size-full wp-image-2033\" decoding=\"async\" height=\"699\" loading=\"lazy\" sizes=\"(max-width: 910px) 100vw, 910px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_224759.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_224759.jpg 910w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_224759-300x230.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-03_224759-768x590.jpg 768w\" width=\"910\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2033\">CCNA 2 ENSA (Version 7.00) – Examen final ENSAv7 Réponses Français 55</figcaption></figure>",
+    "opts": [
+      "les adresses MAC source et de destination et le port entrant",
+      "l’adresse MAC de destination et le port sortant",
+      "les adresses MAC source et de destination et le port sortant",
+      "l’adresse MAC source et le port sortant",
+      "l’adresse MAC de destination et le port entrant",
+      "l’adresse MAC source et le port entrant"
+    ],
+    "answer": [
+      5
+    ],
+    "num": 55
+  },
+  {
+    "q": "Quelles informations un commutateur utilise-t-il pour renseigner la table d’adresses MAC ?",
+    "opts": [
+      "les adresses MAC source et de destination et le port entrant",
+      "l’adresse MAC de destination et le port sortant",
+      "les adresses MAC source et de destination et le port sortant",
+      "l’adresse MAC source et le port sortant",
+      "l’adresse MAC de destination et le port entrant",
+      "l’adresse MAC source et le port entrant"
+    ],
+    "answer": [
+      5
+    ],
+    "num": 56
+  },
+  {
+    "q": "Pour quelles raisons un administrateur réseau segmenterait-il un réseau avec un commutateur de couche 2 ? (Choisissez deux réponses.)",
+    "opts": [
+      "Pour créer moins de domaines de collision.",
+      "Pour éliminer les circuits virtuels.",
+      "Pour créer plus de domaines de diffusion.",
+      "Pour isoler les messages de requête ARP du reste du réseau.",
+      "Pour isoler le trafic entre les segments.",
+      "Pour améliorer la bande passante utilisateur."
+    ],
+    "answer": [
+      4,
+      5
+    ],
+    "multi": true,
+    "num": 57
+  },
+  {
+    "q": "Un technicien dépannage un WLAN lent et décide d’utiliser l’approche de répartition du trafic. Quels deux paramètres devraient être configurés pour le faire? (Choisissez deux propositions.)",
+    "opts": [
+      "Configurer le mode de sécurité sur WPA Personal TKIP/AES pour un réseau et WPA2 Personal AES pour l’autre réseau",
+      "Configurez le mode de sécurité sur WPA Personal TKIP/AES pour les deux réseaux.",
+      "Configurez la bande 5 GHz pour le streaming multimédia et le trafic temporel.",
+      "Configurez un SSID commun pour les deux réseaux fractionnés.",
+      "Configurez la bande 2,4 GHz pour le trafic Internet de base qui n’est pas sensible au temps."
+    ],
+    "answer": [
+      2,
+      4
+    ],
+    "multi": true,
+    "num": 58
+  },
+  {
+    "q": "Sur un Cisco 3504 WLC Summary page ( Advanced &gt; Summary ), quel onglet permet à un administrateur réseau de configurer un WLAN particulier avec une stratégie WPA2?",
+    "opts": [
+      "SÉCURITÉ",
+      "SANS FIL",
+      "Réseaux locaux sans fil",
+      "GESTION"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 59
+  },
+  {
+    "q": "Un administrateur réseau ajoute un nouveau WLAN sur un WLC Cisco 3500. Quel onglet l’administrateur doit-il utiliser pour créer une nouvelle interface VLAN à utiliser pour le nouveau WLAN?",
+    "opts": [
+      "GESTION",
+      "CONTRÔLEUR",
+      "Réseaux locaux sans fil",
+      "SANS FIL"
+    ],
+    "answer": [
+      1
+    ],
+    "num": 60
+  },
+  {
+    "q": "Quel est l’effet de l’entrée de la commande de configuration switchport mode access sur un commutateur?",
+    "opts": [
+      "Il spécifie le nombre maximal d’adresses L2 autorisées sur un port.",
+      "Il désactive le PAO sur une interface non-trunking.",
+      "Il active le DAI sur des interfaces de commutation spécifiques précédemment configurées avec la surveillance DHCP.",
+      "Il active manuellement un lien de trunk."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 61
+  },
+  {
+    "q": "Reportez-vous à l’illustration. L’administrateur réseau configure les deux commutateurs comme illustré. Cependant, l’hôte C ne peut envoyer de requête ping à l’hôte D et l’hôte E ne peut envoyer de requête ping à l’hôte F. Quelle action l’administrateur doit-il effectuer pour activer cette communication ?<figure aria-describedby=\"caption-attachment-2050\" class=\"wp-caption aligncenter\" id=\"attachment_2050\" style=\"width: 864px\"><img alt=\"CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 35\" class=\"size-full wp-image-2050\" decoding=\"async\" height=\"485\" loading=\"lazy\" sizes=\"(max-width: 864px) 100vw, 864px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_095045.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_095045.jpg 864w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_095045-150x84.jpg 150w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_095045-450x253.jpg 450w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_095045-768x431.jpg 768w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_095045-300x168.jpg 300w\" width=\"864\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2050\">CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 35</figcaption></figure>",
+    "opts": [
+      "Inclure un routeur dans la topologie.",
+      "Associer les hôtes A et B avec le VLAN 10 au lieu du VLAN 1.",
+      "Configurer un port trunk en mode dynamic desirable.",
+      "Supprimer le VLAN natif de l’agrégation.",
+      "Ajouter la commande switchport nonegotiate à la configuration de SW2."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 62
+  },
+  {
+    "q": "Associez l’étape à la description de la séquence d’amorçage du commutateur correspondante. (Les options ne doivent pas être toutes utilisées.)<p><img alt=\"\" class=\"aligncenter size-full wp-image-6444\" decoding=\"async\" height=\"712\" loading=\"lazy\" sizes=\"(max-width: 1173px) 100vw, 1173px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-16_070315.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-16_070315.jpg 1173w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-16_070315-300x182.jpg 300w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-16_070315-1024x622.jpg 1024w, https://ccnareponses.com/wp-content/uploads/2021/12/2024-10-16_070315-768x466.jpg 768w\" width=\"1173\"/></p><table>\n<tbody>\n<tr>\n<td>Étape 1</td>\n<td>Exécution du POST</td>\n</tr>\n<tr>\n<td>Étape 2</td>\n<td>Chargement du programme d’amorçage à partir de la mémoire morte (ROM)</td>\n</tr>\n<tr>\n<td>Étape 3</td>\n<td>Initialisations du registre du processeur</td>\n</tr>\n<tr>\n<td>Étape 4</td>\n<td>Initialisation du système de fichiers Flash</td>\n</tr>\n<tr>\n<td>Étape 5</td>\n<td>Charger le logiciel IOS</td>\n</tr>\n<tr>\n<td>Étape 6</td>\n<td>contrôle de la commutation de transfert à l’IOS</td>\n</tr>\n</tbody>\n</table>",
+    "opts": [
+      "À Fa0/1, à Fa0/2 et à Fa0/3 uniquement",
+      "À Fa0/1, à Fa0/2 et à Fa0/4 uniquement",
+      "À Fa0/1 uniquement",
+      "À Fa0/1, à Fa0/2, à Fa0/3 et à Fa0/4",
+      "À Fa0/1 et à Fa0/2 uniquement"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 63
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Supposons que le courant vient juste d’être rétabli. PC3 émet une requête de diffusion DHCP IPv4. À quel port SW1 transmet-il cette requête ?<figure aria-describedby=\"caption-attachment-2049\" class=\"wp-caption aligncenter\" id=\"attachment_2049\" style=\"width: 559px\"><img alt=\"CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 32\" class=\"size-full wp-image-2049\" decoding=\"async\" height=\"502\" loading=\"lazy\" sizes=\"(max-width: 559px) 100vw, 559px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_095409.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_095409.jpg 559w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_095409-300x269.jpg 300w\" width=\"559\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2049\">CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 32</figcaption></figure>",
+    "opts": [
+      "À Fa0/1, à Fa0/2 et à Fa0/3 uniquement",
+      "À Fa0/1, à Fa0/2 et à Fa0/4 uniquement",
+      "À Fa0/1 uniquement",
+      "À Fa0/1, à Fa0/2, à Fa0/3 et à Fa0/4",
+      "À Fa0/1 et à Fa0/2 uniquement"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 64
+  },
+  {
+    "q": "Quel préfixe IPv6 est conçu pour la communication lien-local?",
+    "opts": [
+      "2001::/3",
+      "fe80::/10",
+      "fc::/07",
+      "ff00::/8"
+    ],
+    "answer": [
+      1
+    ],
+    "num": 65
+  },
+  {
+    "q": "Comment un routeur gère-t-il le routage statique si Cisco Express Forwarding est désactivé ?",
+    "opts": [
+      "Il n’effectue pas de recherches récursives.",
+      "Les interfaces série point à point nécessitent des routes statiques entièrement spécifiées pour éviter des incohérences au niveau du routage.",
+      "Les interfaces Ethernet à accès multiple nécessitent des routes statiques entièrement spécifiées pour éviter des incohérences au niveau du routage.",
+      "Les routes statiques utilisant une interface de sortie sont inutiles."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 66
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Que peut-on conclure de la configuration affichée sur R1?<figure aria-describedby=\"caption-attachment-2048\" class=\"wp-caption aligncenter\" id=\"attachment_2048\" style=\"width: 517px\"><img alt=\"CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 24\" class=\"size-full wp-image-2048\" decoding=\"async\" height=\"282\" loading=\"lazy\" sizes=\"(max-width: 517px) 100vw, 517px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_102708.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_102708.jpg 517w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_102708-300x164.jpg 300w\" width=\"517\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2048\">CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 24</figcaption></figure>",
+    "opts": [
+      "R1 fonctionne comme un serveur DHCPv4.",
+      "R1 enverra un message à un client DHCPv4 local pour contacter un serveur DHCPv4 au 10.10.8.",
+      "R1 diffusera les demandes DHCPv4 au nom des clients DHCPv4 locaux.",
+      "Configurez R1 en tant qu’agent de relais DHCP."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 67
+  },
+  {
+    "q": "Quelle action se déroule lorsque l’adresse MAC source d’un cadre entrant dans un commutateur n’est pas dans la table d’adresses MAC?",
+    "opts": [
+      "Le commutateur ajoute à la table l’adresse MAC et le numéro de port entrant.",
+      "Le commutateur transmet la trame à tous les ports, sauf au port d’arrivée.",
+      "Le commutateur ajoute un mappage d’entrée de table d’adresses MAC pour l’adresse MAC de destination et le port d’entrée.",
+      "Le commutateur transmet le cadre hors du port spécifié."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 68
+  },
+  {
+    "q": "Le routage inter-VLAN réussi fonctionne depuis un certain temps sur un réseau avec plusieurs VLAN sur plusieurs commutateurs. Lorsqu’une liaison de jonction entre commutateurs échoue et que le protocole Spanning Tree affiche une liaison de jonction de sauvegarde, il est signalé que les hôtes de deux VLAN peuvent accéder à certaines ressources réseau, mais pas à toutes les ressources précédemment accessibles. Les hôtes sur tous les autres VLAN n’ont pas ce problème. Quelle est la cause la plus probable de ce problème?",
+    "opts": [
+      "Le routage inter-VLAN a également échoué lorsque le lien de jonction a échoué.",
+      "Le protocole de jonction dynamique sur la liaison a échoué.",
+      "Les VLAN autorisés sur la liaison de sauvegarde n’ont pas été configurés correctement.",
+      "La fonction de port de bord protégé sur les interfaces de jonction de sauvegarde a été désactivée."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 69
+  },
+  {
+    "q": "Un administrateur réseau utilise le modèle « Router-on-a-Stick » pour configurer un commutateur et un routeur pour le routage inter-VLAN. Comment le port du commutateur connecté au routeur doit-il être configuré ?",
+    "opts": [
+      "Il doit être configuré comme port agrégé 802.1q.",
+      "Il doit être configuré comme port d’accès et membre de VLAN 1.",
+      "Il doit être configuré comme port agrégé et affecté au VLAN 1.",
+      "Il doit être configuré comme port agrégé et n’autoriser que le trafic non étiqueté."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 70
+  },
+  {
+    "q": "Pourquoi l’espionnage DHCP est-il nécessaire lors de l’utilisation de la fonction Dynamic ARP Inspection?",
+    "opts": [
+      "Il utilise la table d’adresses MAC pour vérifier l’adresse IP de la passerelle par défaut.",
+      "Il s’appuie sur les paramètres des ports approuvés et non approuvés définis par l’espionnage DHCP.",
+      "Il utilise la base de données de liaison d’adresse MAC à adresse IP pour valider un paquet ARP.",
+      "Il redirige les demandes ARP vers le serveur DHCP pour vérification."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 71
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Un administrateur réseau a configuré les routeurs R1 et R2 comme faisant partie du groupe HSRP 1. Après le rechargement des routeurs, un utilisateur associé à l’hôte 1 s’est plaint d’une mauvaise connectivité à Internet. L’administrateur réseau a donc exécuté la commande show standby brief sur les deux routeurs pour vérifier le fonctionnement du protocole HSRP. En outre, l’administrateur a observé le tableau ARP sur Host1. Quelle entrée doit apparaître dans le tableau ARP sur Host1 pour acquérir la connectivité à Internet?<figure aria-describedby=\"caption-attachment-2047\" class=\"wp-caption aligncenter\" id=\"attachment_2047\" style=\"width: 755px\"><img alt=\"CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 20\" class=\"size-full wp-image-2047\" decoding=\"async\" height=\"540\" loading=\"lazy\" sizes=\"(max-width: 755px) 100vw, 755px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_102911.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_102911.jpg 755w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_102911-300x215.jpg 300w\" width=\"755\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2047\">CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 20</figcaption></figure>",
+    "opts": [
+      "L’adresse IP virtuelle et l’adresse MAC virtuelle du groupe HSRP 1",
+      "L’adresse IP virtuelle du groupe HSRP 1 et l’adresse MAC de R1",
+      "L’adresse IP virtuelle du groupe HSRP 1 et l’adresse MAC de R2",
+      "L’adresse IP et l’adresse MAC de R1"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 72
+  },
+  {
+    "q": "Une route statique a été configurée sur un routeur. Cependant, le réseau de destination n’existe plus. Que doit faire un administrateur pour supprimer l’itinéraire statique de la table de routage ?",
+    "opts": [
+      "Rien. La route statique disparaîtra d’elle-même.",
+      "Supprimez l’itinéraire en utilisant la commande no ip route .",
+      "Modifier la distance administrative pour cet itinéraire.",
+      "Modifier les mesures de routage pour cet itinéraire."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 73
+  },
+  {
+    "q": "Un technicien junior ajoutait un itinéraire à un routeur LAN. Un traceroute vers un périphérique sur le nouveau réseau a révélé un mauvais chemin et un état inaccessible. Que faut-il faire ou vérifier?",
+    "opts": [
+      "Vérifiez la configuration sur l’itinéraire statique flottant et ajustez l’AD.",
+      "Vérifiez la configuration de l’interface de sortie sur la nouvelle route statique.",
+      "Créez un itinéraire statique flottant vers ce réseau.",
+      "Vérifiez qu’il n’y a pas de route par défaut dans les tables de routage du routeur périphérique."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 74
+  },
+  {
+    "q": "Quelle méthode d’authentification sans fil dépend d’un serveur d’authentification RADIUS ?",
+    "opts": [
+      "WPA Personal",
+      "WPA2 Personal",
+      "WEP",
+      "WPA2 Enterprise"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 75
+  },
+  {
+    "q": "Quels sont les deux paramètres définis par défaut sur un routeur sans fil pouvant affecter la sécurité du réseau ? (Choisissez deux propositions.)<figure aria-describedby=\"caption-attachment-2046\" class=\"wp-caption aligncenter\" id=\"attachment_2046\" style=\"width: 294px\"><img alt=\"CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 18\" class=\"size-full wp-image-2046\" decoding=\"async\" height=\"290\" loading=\"lazy\" sizes=\"(max-width: 294px) 100vw, 294px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103041.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103041.jpg 294w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103041-64x64.jpg 64w\" width=\"294\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2046\">CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 18</figcaption></figure>",
+    "opts": [
+      "Le SSID est diffusé.",
+      "Le filtrage des adresses MAC est activé.",
+      "Le chiffrement WEP est activé.",
+      "Le canal sans fil est automatiquement sélectionné.",
+      "Un mot de passe administrateur réservé est défini."
+    ],
+    "answer": [
+      0,
+      4
+    ],
+    "multi": true,
+    "num": 76
+  },
+  {
+    "q": "Un administrateur réseau d’une petite société de publicité configure la sécurité WLAN à l’aide de la méthode PSK WPA2. Quelles informations d’identification les utilisateurs de bureau ont-ils besoin pour connecter leurs ordinateurs portables au WLAN?",
+    "opts": [
+      "une clé qui correspond à la clé sur l’AP",
+      "un nom d’utilisateur et un mot de passe configurés sur l’AP",
+      "le nom d’utilisateur et le mot de passe de l’entreprise via le service Active Directory",
+      "Phrase secrète de l’utilisateur"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 77
+  },
+  {
+    "q": "Quelle commande permet de créer une route statique sur R2 pour atteindre PC B ?<figure aria-describedby=\"caption-attachment-2045\" class=\"wp-caption aligncenter\" id=\"attachment_2045\" style=\"width: 679px\"><img alt=\"CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 16\" class=\"size-full wp-image-2045\" decoding=\"async\" height=\"461\" loading=\"lazy\" sizes=\"(max-width: 679px) 100vw, 679px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103139.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103139.jpg 679w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103139-300x204.jpg 300w\" width=\"679\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2045\">CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 16</figcaption></figure>",
+    "opts": [
+      "R2(config)# ip route 172.16.2.0 255.255.255.0 172.16.2.254",
+      "R2(config)# ip route 172.16.2.1 255.255.255.0 172.16.3.1",
+      "R2(config)# ip route 172.16.2.0 255.255.255.0 172.16.3.1",
+      "R2(config)# ip route 172.16.3.0 255.255.255.0 172.16.2.254"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 78
+  },
+  {
+    "q": "Reportez-vous à l’illustration. R1 a été configuré avec la commande de route statique ip route 209.165.200.224 255.255.255.224 S0/0/0 et, par conséquent, les utilisateurs du réseau 172.16.0.0/16 ne peuvent pas accéder aux ressources sur Internet. Comment cette route statique doit-elle être modifiée pour permettre au trafic utilisateur du LAN d’accéder à Internet ?<figure aria-describedby=\"caption-attachment-2044\" class=\"wp-caption aligncenter\" id=\"attachment_2044\" style=\"width: 708px\"><img alt=\"CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 14\" class=\"size-full wp-image-2044\" decoding=\"async\" height=\"278\" loading=\"lazy\" sizes=\"(max-width: 708px) 100vw, 708px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103216.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103216.jpg 708w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103216-300x118.jpg 300w\" width=\"708\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2044\">CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 14</figcaption></figure>",
+    "opts": [
+      "En ajoutant une distance administrative de 254.",
+      "En configurant le réseau et le masque de destination sur 0.0.0.0 0.0.0.0.",
+      "En choisissant S0/0/1 comme l’interface de sortie.",
+      "En ajoutant l’adresse voisine du tronçon suivant, à savoir 209.165.200.226."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 79
+  },
+  {
+    "q": "Quel est le risque associé à la méthode de la base de données locale pour la sécurisation de l’accès des appareils qui peut être réalisée au moyen de AAA sur des serveurs centralisés ?",
+    "opts": [
+      "Les mots de passe peuvent être stockés uniquement en texte brut dans la configuration en cours.",
+      "Elle est très vulnérable aux attaques de force brute en raison de l’absence de nom d’utilisateur.",
+      "Elle n’offre aucun moyen d’établir les responsabilités.",
+      "Les comptes des utilisateurs doivent être configurés localement sur chaque appareil, ce qui est une solution d’authentification non évolutive."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 80
+  },
+  {
+    "q": "Qu’est-ce qu’une méthode pour lancer une attaque de saut VLAN?",
+    "opts": [
+      "inondation du commutateur avec des adresses MAC",
+      "envoi d’adresses IP usurpées à partir de l’hôte attaquant",
+      "introduction d’un commutateur non fiable et activation de la trunking",
+      "envoi d’informations de VLAN natif usurpé"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 81
+  },
+  {
+    "q": "Quel protocole ou technologie utilise l’adresse IP source vers l’adresse IP de destination comme mécanisme d’équilibrage de charge?",
+    "opts": [
+      "EtherChannel",
+      "HSRP",
+      "Protocole VTP",
+      "DTP"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 82
+  },
+  {
+    "q": "Examinez l’illustration. Tous les commutateurs affichés sont des modèles Cisco 2960 dont la priorité par défaut est identique et fonctionnant à la même bande passante. Quels sont les trois ports qui seront désignés pour STP ? (Choisissez trois réponses.)<figure aria-describedby=\"caption-attachment-2043\" class=\"wp-caption aligncenter\" id=\"attachment_2043\" style=\"width: 487px\"><img alt=\"CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 12\" class=\"size-full wp-image-2043\" decoding=\"async\" height=\"292\" loading=\"lazy\" sizes=\"(max-width: 487px) 100vw, 487px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103809.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103809.jpg 487w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-20_103809-300x180.jpg 300w\" width=\"487\"/><figcaption class=\"wp-caption-text\" id=\"caption-attachment-2043\">CCNA 2 Examen Final de Cours SRWE v7.0 Réponses Français 12</figcaption></figure>",
+    "opts": [
+      "Fa0/9",
+      "Fa0/10",
+      "Fa0/21",
+      "Fa0/11",
+      "Fa0/13",
+      "Fa0/20"
+    ],
+    "answer": [
+      1,
+      2,
+      4
+    ],
+    "multi": true,
+    "num": 83
+  },
+  {
+    "q": "Un ingénieur WLAN déploie un WLC et cinq points d’accès sans fil à l’aide du protocole CAPWAP avec la fonction DTLS pour sécuriser le plan de contrôle des périphériques réseau. Lors du test du réseau sans fil, l’ingénieur WLAN remarque que le trafic de données est en cours d’échange entre le WLC et les AP en texte brut et qu’il n’est pas crypté. Quelle est la raison la plus probable pour cela?",
+    "opts": [
+      "Bien que DTLS soit activé par défaut pour sécuriser le canal de contrôle CAPWAP, il est désactivé par défaut pour le canal de données.",
+      "Le chiffrement des données nécessite l’installation d’une licence DTLS sur chaque point d’accès (AP) avant d’être activé sur le contrôleur de réseau local sans fil (WLC).",
+      "DTLS est un protocole qui fournit uniquement la sécurité entre le point d’accès (AP) et le client sans fil.",
+      "DTLS fournit uniquement la sécurité des données par authentification et ne fournit pas de chiffrement pour le déplacement des données entre un contrôleur de réseau local sans fil (WLC) et un point d’accès (AP)."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 84
+  },
+  {
+    "q": "Contrairement aux routes dynamiques, quels sont les avantages qu’offre l’utilisation des routes statiques sur un routeur ? (Choisissez deux réponses.)",
+    "opts": [
+      "Elles changent automatiquement le chemin vers le réseau de destination en cas de modification de la topologie.",
+      "Elles améliorent l’efficacité de découverte des réseaux voisins.",
+      "Elles utilisent moins de ressources du routeur.",
+      "Elles améliorent la sécurité du réseau.",
+      "Elles prennent moins de temps pour converger en cas de modification de la topologie de réseau."
+    ],
+    "answer": [
+      2,
+      3
+    ],
+    "multi": true,
+    "num": 85
+  },
+  {
+    "q": "Examinez l’illustration. R1 a été configuré comme illustré. Cependant, PC1 ne parvient pas à recevoir d’adresse IPv4. Quel est le problème ?<br/>\n<img alt=\"\" class=\"wp-image-2091\" decoding=\"async\" height=\"328\" loading=\"lazy\" sizes=\"(max-width: 750px) 100vw, 750px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163055.png\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163055.png 750w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163055-300x131.png 300w\" width=\"750\"/>",
+    "opts": [
+      "La commande ip address dhcp n’a pas été exécutée sur l’interface Gi0/1.",
+      "R1 n’est pas configuré comme serveur DHCPv4.",
+      "La commande ip helper-address n’a pas été exécutée sur l’interface correcte.",
+      "Un serveur DHCP doit être installé sur le même LAN que l’hôte qui reçoit l’adresse IP."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 86
+  },
+  {
+    "q": "Quel est l’effet de l’entrée de la commande de configuration ip arp inspection vlan 10 sur un commutateur?",
+    "opts": [
+      "Il active le DAI sur des interfaces de commutation spécifiques précédemment configurées avec la surveillance DHCP.",
+      "Activez globalement la surveillance DHCP (snooping )sur le commutateur.",
+      "Il spécifie le nombre maximal d’adresses L2 autorisées sur un port.",
+      "Il permet globalement la garde BPDU sur tous les ports compatibles PortFast."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 87
+  },
+  {
+    "q": "Quelle action se déroule lorsque l’adresse MAC source d’un cadre entrant dans un commutateur apparaît dans la table d’adresses MAC associée à un port différent?",
+    "opts": [
+      "Le commutateur transmet le cadre hors du port spécifié.",
+      "Le commutateur met à jour le minuteur d’actualisation de l’entrée.",
+      "Le commutateur purge toute la table d’adresses MAC.",
+      "Le commutateur remplace l’ancienne entrée et utilise le port le plus courant."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 88
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Actuellement, le routeur R1 utilise une route EIGRP enregistrée via Branch2 pour atteindre le réseau 10.10.0.0/16. Quelle route statique flottante crée une route de secours vers le réseau 10.10.0.0/16 au cas où la liaison entre R1 et Branch2 serait interrompue ?<br/>\n<img alt=\"\" class=\"wp-image-2092\" decoding=\"async\" height=\"321\" loading=\"lazy\" sizes=\"(max-width: 587px) 100vw, 587px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163253.png\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163253.png 587w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163253-300x164.png 300w\" width=\"587\"/>",
+    "opts": [
+      "ip route 10.10.0.0 255.255.0.0 Serial 0/0/0 100",
+      "ip route 10.10.0.0 255.255.0.0 209.165.200.226 100",
+      "ip route 10.10.0.0 255.255.0.0 209.165.200.225 100",
+      "ip route 10.10.0.0 255.255.0.0 209.165.200.225 50"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 89
+  },
+  {
+    "q": "Quelles sont les trois étapes à suivre avant de transférer un commutateur Cisco vers un nouveau domaine de gestion VTP ? (Choisissez trois réponses.)",
+    "opts": [
+      "Redémarrer le commutateur.",
+      "Télécharger la base de données VTP à partir du serveur VTP dans le nouveau domaine.",
+      "Configurer le commutateur avec le nom du nouveau domaine de gestion.",
+      "Réinitialiser les compteurs VTP pour permettre au commutateur de se synchroniser avec les autres commutateurs du domaine.",
+      "Sélectionner le mode et la version VTP appropriés.",
+      "Configurer le serveur VTP dans le domaine pour reconnaître l’ID de pont du nouveau commutateur."
+    ],
+    "answer": [
+      0,
+      2,
+      4
+    ],
+    "multi": true,
+    "num": 90
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Quelle opération effectue le routeur R1 sur un paquet associé à une adresse IPv6 de destination 2001:db8:cafe:5::1 ?<br/>\n<img alt=\"\" class=\"wp-image-2095\" decoding=\"async\" height=\"413\" loading=\"lazy\" sizes=\"(max-width: 437px) 100vw, 437px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163433.png\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163433.png 437w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163433-300x284.png 300w\" width=\"437\"/>",
+    "opts": [
+      "supprimer le paquet",
+      "transmettre le paquet en sortie sur Serial0/0/0",
+      "transmettre le paquet en sortie sur GigabitEthernet0/1",
+      "transmettre le paquet en sortie sur GigabitEthernet0/0"
+    ],
+    "answer": [
+      1
+    ],
+    "num": 91
+  },
+  {
+    "q": "Quelle est la principale raison pour un cybercriminel de lancer une attaque par dépassement d’adresses MAC ?",
+    "opts": [
+      "pour que le cybercriminel puisse voir les trames destinées à d’autres hôtes",
+      "pour que le commutateur cesse d’acheminer le trafic",
+      "pour que le cybercriminel puisse exécuter un code arbitraire sur le commutateur",
+      "pour que les hôtes légitimes ne puissent pas obtenir une adresse MAC"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 92
+  },
+  {
+    "q": "Quelle proposition décrit le résultat de l’interconnexion de plusieurs commutateurs Cisco LAN ?",
+    "opts": [
+      "Chaque commutateur comprend un espace de diffusion et un espace de collision.",
+      "Les collisions de trames augmentent sur les segments connectant les commutateurs.",
+      "Le domaine de diffusion s’étend sur tous les commutateurs.",
+      "Chaque commutateur comprend un espace de collision."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 93
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Un administrateur réseau configure le routeur R1 pour l’attribution d’adresse IPv6. Sur la base de la configuration partielle, quel système d’attribution d’adresses IPv6 global monodiffusion l’administrateur a-t-il l’intention de mettre en œuvre ?<br/>\n<img alt=\"\" class=\"wp-image-2096\" decoding=\"async\" height=\"265\" loading=\"lazy\" sizes=\"(max-width: 652px) 100vw, 652px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163717.png\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163717.png 652w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163717-300x122.png 300w\" width=\"652\"/>",
+    "opts": [
+      "configuration manuelle",
+      "SLAAC",
+      "avec état (stateful)",
+      "Sans état"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 94
+  },
+  {
+    "q": "Examinez l’illustration. Un administrateur réseau vérifie la configuration du commutateur S1. Quel protocole a été implémenté pour regrouper plusieurs ports physiques en une liaison logique ?<br/>\n<img alt=\"\" class=\"wp-image-2097\" decoding=\"async\" height=\"292\" loading=\"lazy\" sizes=\"(max-width: 368px) 100vw, 368px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163739.png\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163739.png 368w, https://ccnareponses.com/wp-content/uploads/2021/12/2021-12-23_163739-300x238.png 300w\" width=\"368\"/>",
+    "opts": [
+      "DTP",
+      "STP",
+      "PAgP",
+      "LACP"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 95
+  },
+  {
+    "q": "Une politique de sécurité de l’entreprise exige que l’adressage MAC soit enregistré de manière dynamique et ajouté à la table des adresses MAC et à la configuration en cours sur chaque commutateur. Quelle configuration de la sécurité des ports permettra de respecter cette mesure ?",
+    "opts": [
+      "adresses MAC sécurisées automatiques",
+      "adresses MAC sécurisées dynamiques",
+      "adresses MAC sécurisées statiques",
+      "adresses MAC sécurisées fixes"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 96
+  },
+  {
+    "q": "Un administrateur réseau utilise la commande de configuration globale spanning-tree portfastbpduguard default pour activer la garde BPDU sur un commutateur. Cependant, BPDU guard n’est pas activé sur tous les ports d’accès. Quelle est la source du problème?",
+    "opts": [
+      "PortFast n’est pas configuré sur tous les ports d’accès.",
+      "Les ports d’accès configurés avec la protection racine ne peuvent pas être configurés avec la garde BPDU.",
+      "Les ports d’accès appartiennent à différents VLAN.",
+      "BPDU guard doit être activé en mode de commande de configuration de l’interface."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 97
+  },
+  {
+    "q": "Examinez l’illustration. Un commutateur de couche 3 se charge du routage pour trois VLAN et se connecte à un routeur pour la connectivité Internet. Comment le commutateur doit-il être configuré ? (Choisissez deux réponses.)<br/>\n<img alt=\"\" class=\"aligncenter size-full wp-image-2146\" decoding=\"async\" height=\"367\" loading=\"lazy\" sizes=\"(max-width: 457px) 100vw, 457px\" src=\"https://ccnareponses.com/wp-content/uploads/2021/12/2022-01-13_090443.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2021/12/2022-01-13_090443.jpg 457w, https://ccnareponses.com/wp-content/uploads/2021/12/2022-01-13_090443-300x240.jpg 300w\" width=\"457\"/><br/>\n(config)# interface vlan 1<br/>\n(config-if)# ip address 192.168.1.2 255.255.255.0<br/>\n(config-if)# no shutdown<p><span class=\"correct_answer\">(config)# ip routing</span></p><p><span class=\"correct_answer\">(config)# interface gigabitethernet 1/1</span><br/>\n<span class=\"correct_answer\">(config-if)# no switchport</span><br/>\n<span class=\"correct_answer\">(config-if)# ip address 192.168.1.2 255.255.255.252</span></p><p>(config)# interface fastethernet0/4<br/>\n(config-if)# switchport mode trunk</p><p>(config)# interface gigabitethernet1/1<br/>\n(config-if)# switchport mode trunk</p>",
+    "opts": [
+      "Activez globalement la surveillance DHCP (snooping )sur le commutateur.",
+      "Il active manuellement un lien de trunk.",
+      "Il active PortFast globalement sur un commutateur.",
+      "Désactivez les négociations DTP sur les ports trunking."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 98
+  },
+  {
+    "q": "Quel est l’effet de l’entrée de la commande de configuration ip dhcp snooping sur un commutateur?",
+    "opts": [
+      "Activez globalement la surveillance DHCP (snooping )sur le commutateur.",
+      "Il active manuellement un lien de trunk.",
+      "Il active PortFast globalement sur un commutateur.",
+      "Désactivez les négociations DTP sur les ports trunking."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 99
+  },
+  {
+    "q": "Un administrateur réseau est en train de configurer un WLAN. Pourquoi l’administrateur désactiverait-il la fonction de diffusion pour le SSID?",
+    "opts": [
+      "pour assurer la confidentialité et l’intégrité du trafic sans fil en utilisant le chiffrement",
+      "pour éliminer l’analyse des SSID disponibles dans la zone",
+      "pour réduire le risque d’interférence par des dispositifs externes tels que les fours à micro-ondes",
+      "pour réduire le risque d’ajout de points d’accès non autorisés au réseau"
+    ],
+    "answer": [
+      1
+    ],
+    "num": 100
+  },
+  {
+    "q": "Une entreprise déploie un réseau sans fil dans le site de distribution d’une banlieue de Boston. L’entrepôt est assez volumineux et nécessite l’utilisation de plusieurs points d’accès. Étant donné que certains appareils de l’entreprise fonctionnent toujours à 2,4 GHz, l’administrateur réseau décide de déployer la norme 802.11g. Quels sont les canaux que vous affecterez aux différents points d’accès afin d’éviter les chevauchements ?",
+    "opts": [
+      "Canaux 2, 6 et 10",
+      "Canaux 1, 7 et 13",
+      "Canaux 1, 6 et 11",
+      "Canaux 1, 5 et 9"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 101
+  },
+  {
+    "q": "Quelle attaque a pour but de créer un DOS pour les clients en les empêchant d’obtenir un crédit-bail DHCP ?",
+    "opts": [
+      "Attaque par dépassement de table CAM",
+      "Insuffisance de ressources DHCP",
+      "Usurpation d’adresse IP",
+      "Usurpation DHCP (ou spoofing)"
+    ],
+    "answer": [
+      1
+    ],
+    "num": 102
+  },
+  {
+    "q": "Les utilisateurs d’un réseau local ne peuvent pas accéder à un serveur Web d’entreprise mais peuvent se rendre ailleurs. Que faut-il faire ou vérifier?",
+    "opts": [
+      "Vérifiez que la route statique vers le serveur est présente dans la table de routage.",
+      "Créez un itinéraire statique flottant vers ce réseau.",
+      "Assurez-vous que l’ancien itinéraire par défaut a été supprimé des routeurs de bord de l’entreprise.",
+      "Vérifiez la configuration sur l’itinéraire statique flottant et ajustez l’AD."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 103
+  },
+  {
+    "q": "Quelle commande permet de lancer le processus de regroupement de deux interfaces physiques afin de créer un groupe EtherChannel par le biais du protocole LACP ?",
+    "opts": [
+      "channel-group 1 mode desirable",
+      "interface range GigabitEthernet 0/4 – 5",
+      "channel-group 2 mode auto",
+      "interface port-channel 2"
+    ],
+    "answer": [
+      1
+    ],
+    "num": 104
+  },
+  {
+    "q": "Quelle instruction est correcte sur la façon dont un commutateur de couche 2 détermine comment transférer des trames?",
+    "opts": [
+      "Les décisions de transfert de trame sont basées sur l’adresse MAC et les mappages des ports dans la table CAM.",
+      "Le transfert de trame cut-through garantit que les trames non valides sont toujours abandonnées.",
+      "Les trames monodiffusion sont toujours transmises indépendamment de l’adresse MAC de destination.",
+      "Seules les trames avec des adresses de destination de diffusion sont transmises à tous les ports de commutateurs actifs."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 105
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Quels sont les trois hôtes qui recevront des requêtes ARP de l’hôte A, dans l’hypothèse où le port Fa0/4 sur les deux commutateurs est configuré pour transporter du trafic pour plusieurs VLAN ? (Choisissez trois réponses.)<br/>\n<img alt=\"\" class=\"aligncenter size-full wp-image-2156\" decoding=\"async\" height=\"392\" loading=\"lazy\" sizes=\"(max-width: 635px) 100vw, 635px\" src=\"https://ccnareponses.com/wp-content/uploads/2022/01/2022-01-26_112504.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2022/01/2022-01-26_112504.jpg 635w, https://ccnareponses.com/wp-content/uploads/2022/01/2022-01-26_112504-300x185.jpg 300w\" width=\"635\"/>",
+    "opts": [
+      "hôte D",
+      "hôte C",
+      "hôte F",
+      "hôte G",
+      "hôte B",
+      "hôte E"
+    ],
+    "answer": [
+      0,
+      1,
+      2
+    ],
+    "multi": true,
+    "num": 106
+  },
+  {
+    "q": "Parmi les propositions suivantes, lesquelles caractérisent les ports routés d’un commutateur multicouche ? Choisissez deux réponses.",
+    "opts": [
+      "Ils sont utilisés pour les liaisons point à multipoint.",
+      "Dans un réseau commuté, elles sont principalement configurées entre les commutateurs, sur les couches principale et de distribution.",
+      "Ils ne sont associés à aucun VLAN particulier.",
+      "La commande interface vlan <numéro du VLAN> doit être exécutée pour créer un VLAN sur les ports routés.",
+      "Ils prennent en charge les sous-interfaces, notamment les interfaces sur les routeurs Cisco IOS."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 107
+  },
+  {
+    "q": "Quel protocole ou technologie définit un groupe de routeurs, l’un d’eux défini comme actif et l’autre comme veille?",
+    "opts": [
+      "EtherChannel",
+      "DTP",
+      "HSRP",
+      "Protocole VTP"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 108
+  },
+  {
+    "q": "Un administrateur réseau prépare l’implémentation du protocole Rapid PVST+ sur un réseau de production. Comment les types de liaisons Rapid PVST+ sont-ils déterminés sur les interfaces de commutateur ?",
+    "opts": [
+      "Les types de liaisons sont déterminés automatiquement.",
+      "Les types de liaisons peuvent uniquement être déterminés si PortFast a été configuré.",
+      "Les types de liaisons peuvent uniquement être configurés sur des ports d’accès configurés au moyen d’un VLAN unique.",
+      "Les types de liaisons doivent être configurés avec des commandes de configuration de port spécifiques."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 109
+  },
+  {
+    "q": "Sur quels ports de commutation devrait-on activer la protection BPDU pour améliorer la stabilité STP?",
+    "opts": [
+      "tous les ports équipés de PortFast",
+      "tous les ports de trunk qui ne sont pas des ports racines",
+      "seuls les ports qui s’attachent à un commutateur voisin",
+      "uniquement les ports qui sont élus comme ports désignés"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 110
+  },
+  {
+    "q": "Examinez l’illustration. Un administrateur réseau configure un routeur comme serveur DHCPv6. L’administrateur exécute une commande show ipv6 dhcp pool pour vérifier la configuration. Parmi les propositions suivantes, laquelle décrit la raison pour laquelle le nombre de clients actifs est 0 ?<br/>\n<img alt=\"\" class=\"alignnone size-full wp-image-2756\" decoding=\"async\" height=\"342\" loading=\"lazy\" sizes=\"(max-width: 532px) 100vw, 532px\" src=\"https://ccnareponses.com/wp-content/uploads/2022/06/i210895v1n1_210895.jpg\" srcset=\"https://ccnareponses.com/wp-content/uploads/2022/06/i210895v1n1_210895.jpg 532w, https://ccnareponses.com/wp-content/uploads/2022/06/i210895v1n1_210895-300x193.jpg 300w\" width=\"532\"/>",
+    "opts": [
+      "Aucune plage d’adresses IPv6 n’est spécifiée pour la configuration du pool DHCP IPv6.",
+      "Aucun client n’a encore communiqué avec le serveur DHCPv6.",
+      "L’état n’est pas maintenu par le serveur DHCPv6 en mode de fonctionnement DHCPv6 sans état.",
+      "L’adresse de la passerelle par défaut n’est pas disponible dans le pool."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 111
+  },
+  {
+    "q": "Un administrateur réseau a trouvé un utilisateur envoyant une trame 802.1Q à un commutateur. Quelle est la meilleure solution pour prévenir ce type d’attaque?",
+    "opts": [
+      "Les VLAN des ports d’accès utilisateur doivent être différents des VLAN natifs utilisés sur les ports de jonction.",
+      "Le numéro de VLAN natif utilisé sur n’importe quel tronc doit être l’un des VLAN de données actifs.",
+      "Les ports de trunk doivent être configurés avec la sécurité de port.",
+      "Les ports de trunk doivent utiliser le VLAN par défaut comme numéro de VLAN natif."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 112
+  },
+  {
+    "q": "Un nouveau commutateur doit être ajouté à un réseau existant dans un bureau distant. L’administrateur réseau ne souhaite pas que les techniciens du bureau distant puissent ajouter de nouveaux VLAN au commutateur, mais le commutateur doit recevoir des mises à jour VLAN du domaine VTP. Quelles deux étapes doivent être effectuées pour configurer VTP sur le nouveau commutateur afin de répondre à ces conditions? (Choisissez deux propositions.)",
+    "opts": [
+      "Configurer le nouveau commutateur en tant que client VTP.",
+      "Activer l’élagage VTP.",
+      "Configurer une adresse IP sur le nouveau commutateur.",
+      "Configurer tous les ports du nouveau commutateur en mode d’accès",
+      "Configurer le nom de domaine et le mot de passe VTP corrects sur le nouveau commutateur"
+    ],
+    "answer": [
+      0,
+      4
+    ],
+    "multi": true,
+    "num": 113
+  },
+  {
+    "q": "Deux protocoles sont utilisés pour l’authentification AAA au niveau des serveurs. Lesquels ? (Choisissez deux propositions.)",
+    "opts": [
+      "SSH",
+      "TACACS+",
+      "RADIUS",
+      "802.1x",
+      "SNMP"
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "multi": true,
+    "num": 114
+  },
+  {
+    "q": "Quelle attaque réseau est atténuée en activant la garde BPDU ?",
+    "opts": [
+      "attaque par débordement de la table CAM",
+      "serveurs DHCP non fiables sur un réseau",
+      "commutateurs non fiables sur un réseau",
+      "Usurpation d’adresse MAC"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 115
+  },
+  {
+    "q": "Quel est le terme commun donné aux messages de journal SNMP générés par les périphériques réseau et envoyés au serveur SNMP?",
+    "opts": [
+      "L’accusé de réception",
+      "Audit",
+      "Déroutements",
+      "avertissements"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 116
+  },
+  {
+    "q": "Quel protocole ou technologie est-il un protocole propriétaire Cisco qui est automatiquement activé sur les commutateurs 2960?",
+    "opts": [
+      "STP",
+      "DTP",
+      "Protocole VTP",
+      "EtherChannel"
+    ],
+    "answer": [
+      1
+    ],
+    "num": 117
+  },
+  {
+    "q": "Un administrateur réseau est en train de configurer un WLAN. Pourquoi l’administrateur appliquerait-il WPA2 avec AES au WLAN?",
+    "opts": [
+      "pour assurer la confidentialité et l’intégrité du trafic sans fil en utilisant le chiffrement",
+      "fournir un service prioritaire pour les applications sensibles au temps",
+      "pour centraliser la gestion de plusieurs réseaux WLAN",
+      "pour réduire le risque d’ajout de points d’accès non autorisés au réseau"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 118
+  },
+  {
+    "q": "Un technicien junior ajoutait une route à un routeur LAN. Un traceroute vers un périphérique sur le nouveau réseau a révélé un mauvais chemin et un état inaccessible. Que faut-il faire ou vérifier?",
+    "opts": [
+      "Vérifiez que la route statique vers le serveur est présente dans la table de routage.",
+      "Vérifiez la configuration sur la route statique flottante et ajustez l’AD.",
+      "Vérifiez la configuration de l’interface de sortie sur la nouvelle route statique.",
+      "Créez une route statique flottante vers ce réseau."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 119
+  },
+  {
+    "q": "Quels énoncés décrivent précisément les paramètres de mode bidirectionnel et de débit des commutateurs Cisco 2960 ? (Choisissez trois réponses.)",
+    "opts": [
+      "Les paramètres de mode bidirectionnel et de débit de chaque port du commutateur peuvent être configurés manuellement.",
+      "Par défaut, la fonction de négociation automatique est désactivée.",
+      "Si la vitesse est définie sur 1 000 Mbits/s, les ports de commutateur fonctionnent en mode bidirectionnel simultané.",
+      "Par défaut, le débit est défini sur 100 Mbits/s et le mode bidirectionnel est réglé sur le mode de négociation automatique.",
+      "L’activation de la négociation automatique sur un concentrateur prévient les erreurs de correspondance des débits des ports lors de la connexion du concentrateur au commutateur.",
+      "La défaillance de la négociation automatique peut être à l’origine de problèmes de connectivité."
+    ],
+    "answer": [
+      0,
+      2,
+      5
+    ],
+    "multi": true,
+    "num": 120
+  },
+  {
+    "q": "Reportez-vous à l’illustration. Quelle instruction indiquée dans le résultat permet au routeur R1 de répondre aux demandes DHCPv6 sans état ?<br/>\n<img alt=\"CCNA-2-v7-exam-answers-56\" class=\"alignnone size-full wp-image-2758\" decoding=\"async\" height=\"298\" loading=\"lazy\" sizes=\"(max-width: 603px) 100vw, 603px\" src=\"https://ccnareponses.com/wp-content/uploads/2022/06/CCNA-2-v7-exam-answers-56.png\" srcset=\"https://ccnareponses.com/wp-content/uploads/2022/06/CCNA-2-v7-exam-answers-56.png 603w, https://ccnareponses.com/wp-content/uploads/2022/06/CCNA-2-v7-exam-answers-56-300x148.png 300w\" width=\"603\"/>",
+    "opts": [
+      "prefix-delegation 2001:DB8:8::/48 00030001000E84244E70",
+      "ipv6 unicast-routing",
+      "dns-server 2001:DB8:8::8",
+      "ipv6 nd other-config-flag",
+      "ipv6 dhcp server LAN1"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 121
+  },
+  {
+    "q": "Quelle action se déroule lorsqu’une trame entrant dans un commutateur a une adresse MAC de destination multidiffusion?",
+    "opts": [
+      "Le commutateur transmet le cadre hors du port spécifié.",
+      "Le commutateur ajoute un mappage d’entrée de table d’adresses MAC pour l’adresse MAC de destination et le port d’entrée.",
+      "Le commutateur remplace l’ancienne entrée et utilise le port le plus courant.",
+      "Le commutateur transmet la trame à tous les ports, sauf au port d’arrivée."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 122
+  },
+  {
+    "q": "Quel protocole ou technologie permet à des données de transmettre via des liaisons de commutation redondantes?",
+    "opts": [
+      "EtherChannel",
+      "Protocole VTP",
+      "DTP",
+      "STP"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 123
+  },
+  {
+    "q": "Un administrateur réseau est en train de configurer un WLAN. Pourquoi l’administrateur modifie-t-il les adresses DHCP IPv4 par défaut sur un point d’accès?",
+    "opts": [
+      "pour réduire le risque d’interférence par des dispositifs externes tels que les fours à micro-ondes",
+      "pour restreindre l’accès au WLAN uniquement par les utilisateurs autorisés et authentifiés",
+      "pour réduire l’interception de données ou l’accès au réseau sans fil à l’aide d’une plage d’adresses bien connue",
+      "pour surveiller le fonctionnement du réseau sans fil"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 124
+  },
+  {
+    "q": "Un administrateur réseau configure la fonction de sécurité des ports sur un commutateur. La politique de sécurité indique qu’au maximum deux adresses MAC sont autorisées sur chaque port d’accès. Lorsque le nombre maximal d’adresses MAC est atteint, une trame avec l’adresse MAC source inconnue est abandonnée et une notification est envoyée au serveur Syslog. Quel mode de violation de sécurité doit être configuré sur chaque port d’accès ?",
+    "opts": [
+      "warning",
+      "protect",
+      "shutdown",
+      "restrict"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 125
+  },
+  {
+    "q": "Un administrateur réseau a configuré un routeur pour une opération DHCPv6 sans état. Toutefois, les utilisateurs signalent que les stations de travail ne reçoivent pas d’informations sur le serveur DNS. Quelles sont les deux lignes de configuration du routeur qui doivent être vérifiées pour s’assurer que le service DHCPv6 sans état est correctement configuré? (Choisissez deux propositions.)",
+    "opts": [
+      "La ligne de nom de domaine est incluse dans la section du pool dhcp ipv6 .",
+      "Le ipv6 nd other-config-flag entré pour l’interface qui fait face au segment LAN.",
+      "La ligne dns-server est incluse dans la section ipv6 dhcp pool .",
+      "La ligne de préfixe d’adresse est incluse dans la section ipv6 dhcp pool .",
+      "Le ipv6 nd managed-config-flag est entré pour l’interface qui fait face au segment LAN."
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "multi": true,
+    "num": 126
+  },
+  {
+    "q": "Quel protocole ou quelle technologie désactive les chemins redondants pour éliminer les boucles de la couche 2 ?",
+    "opts": [
+      "EtherChannel",
+      "Protocole VTP",
+      "STP",
+      "DTP"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 127
+  },
+  {
+    "q": "Un administrateur réseau est en train de configurer un WLAN. Pourquoi l’administrateur utiliserait-il des serveurs RADIUS sur le réseau?",
+    "opts": [
+      "pour restreindre l’accès au WLAN uniquement par les utilisateurs autorisés et authentifiés",
+      "pour faciliter la configuration de groupe et la gestion de plusieurs WLAN via un WLC",
+      "pour centraliser la gestion de plusieurs réseaux WLAN",
+      "pour surveiller le fonctionnement du réseau sans fil"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 128
+  },
+  {
+    "q": "Quel est l’effet de l’entrée de la commande de configuration show ip dhcp snooping binding sur un commutateur?",
+    "opts": [
+      "Il limite le nombre de messages de découverte, par seconde, à recevoir sur l’interface.",
+      "Il passe un port de jonction en mode d’accès.",
+      "Il vérifie l’adresse MAC de source dans l’en-tête Ethernet par rapport à l’adresse MAC de l’expéditeur dans le corps ARP.",
+      "Il affiche les associations d’adresses IP à Mac pour les interfaces de commutation."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 129
+  },
+  {
+    "q": "Les employés ne peuvent pas se connecter aux serveurs sur l’un des réseaux internes. Que faut-il faire ou vérifier ?",
+    "opts": [
+      "Utilisez la commande « show ip interface brief » pour voir si une interface est en panne.",
+      "Vérifiez qu’il n’y a pas de route par défaut dans les tables de routage du routeur Edge.",
+      "Créez des routes statiques vers tous les réseaux internes et une route par défaut vers Internet.",
+      "Vérifiez les statistiques sur la route par défaut pour la sursaturation."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 132
+  },
+  {
+    "q": "Un administrateur remarque qu’un grand nombre de paquets sont supprimés sur l’un des routeurs de succursale. Que faut-il faire ou vérifier ?",
+    "opts": [
+      "Créez des routes statiques vers tous les réseaux internes et une route par défaut vers Internet.",
+      "Créez des routes statiques supplémentaires vers le même emplacement avec un AD de 1.",
+      "Vérifiez les statistiques sur la route par défaut pour la sursaturation.",
+      "Vérifiez la table de routage pour une route statique manquante."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 134
+  },
+  {
+    "q": "Quelles sont les deux caractéristiques du commutateur qui pourraient aider à réduire la congestion du réseau ? (Choisissez deux réponses.)",
+    "opts": [
+      "commutation interne rapide",
+      "tampons de grande taille",
+      "commutation store-and-forward",
+      "faible densité de ports",
+      "contrôle de séquence de contrôle de trame (FCS)"
+    ],
+    "answer": [
+      0,
+      1
+    ],
+    "multi": true,
+    "num": 135
+  },
+  {
+    "q": "Quel est le résultat de la connexion de deux ou plusieurs commutateurs ensemble ?",
+    "opts": [
+      "Le nombre de domaines de diffusion est augmenté.",
+      "La taille du domaine de diffusion est augmentée.",
+      "Le nombre de domaines de collision est réduit.",
+      "La taille du domaine de collision est augmentée."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 136
+  },
+  {
+    "q": "Quel est l’effet de la saisie de la commande de configuration switchport port-security sur un commutateur ?",
+    "opts": [
+      "Il apprend dynamiquement l’adresse L2 et la copie dans la configuration en cours.",
+      "Il active la sécurité des ports sur une interface.",
+      "Il active la sécurité des ports globalement sur le commutateur.",
+      "Il restreint le nombre de messages de découverte, par seconde, à recevoir sur l’interface."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 139
+  },
+  {
+    "q": "Un administrateur réseau configure un WLAN. Pourquoi l’administrateur utiliserait-il plusieurs points d’accès légers ?",
+    "opts": [
+      "pour centraliser la gestion de plusieurs WLAN",
+      "pour surveiller le fonctionnement du réseau sans fil",
+      "fournir un service prioritaire pour les applications urgentes",
+      "pour faciliter la configuration et la gestion de groupe de plusieurs WLAN via un WLC"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 140
+  },
+  {
+    "q": "Examinez l’illustration. PC-A et PC-B sont tous deux dans le VLAN 60. PC-A est incapable de communiquer avec PC-B. Quel est le problème ?<br/>\n<img alt=\"\" class=\"alignnone size-full wp-image-2760\" decoding=\"async\" height=\"365\" loading=\"lazy\" sizes=\"(max-width: 584px) 100vw, 584px\" src=\"https://ccnareponses.com/wp-content/uploads/2022/06/i211586v1n1_Question-5.png\" srcset=\"https://ccnareponses.com/wp-content/uploads/2022/06/i211586v1n1_Question-5.png 584w, https://ccnareponses.com/wp-content/uploads/2022/06/i211586v1n1_Question-5-300x188.png 300w\" width=\"584\"/>",
+    "opts": [
+      "Le VLAN natif doit être le VLAN 60.",
+      "Le VLAN natif est supprimé du lien.",
+      "Le tronc a été configuré avec la commande switchport nonegotiate.",
+      "Le VLAN utilisé par PC-A ne figure pas dans la liste des VLAN autorisés sur le tronc."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 141
+  },
+  {
+    "q": "Un administrateur réseau a configuré un routeur pour un fonctionnement DHCPv6 sans état. Cependant, les utilisateurs signalent que les postes de travail ne reçoivent pas les informations du serveur DNS. Quelles lignes de configuration de routeur doivent être vérifiées pour s’assurer que le service DHCPv6 sans état est correctement configuré ? (Choisissez deux réponses.)",
+    "opts": [
+      "La ligne de nom de domaine est incluse dans la section ipv6 dhcp pool .",
+      "La ligne DNS-server est incluse dans la section ipv6 dhcp pool .",
+      "Le ipv6 nd other-config-flag est saisi pour l’interface qui fait face au segment LAN.",
+      "La ligne de préfixe d’adresse est incluse dans la section ipv6 dhcp pool .",
+      "Le ipv6 et managed-config-flag est saisi pour l’interface qui fait face au segment LAN."
+    ],
+    "answer": [
+      1,
+      2
+    ],
+    "multi": true,
+    "num": 144
+  },
+  {
+    "q": "Quelle action a lieu lorsqu’une trame entrant dans un commutateur a une adresse MAC de destination de monodiffusion qui ne figure pas dans la table d’adresses MAC ?",
+    "opts": [
+      "Le commutateur met à jour la minuterie d’actualisation de l’entrée.",
+      "Le commutateur réinitialise la minuterie d’actualisation sur toutes les entrées de la table d’adresses MAC.",
+      "Le commutateur remplace l’ancienne entrée et utilise le port le plus récent.",
+      "Le commutateur transférera la trame vers tous les ports à l’exception du port entrant."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 147
+  },
+  {
+    "q": "Quel protocole ou quelle technologie gère les négociations de jonction entre les commutateurs ?",
+    "opts": [
+      "VTP",
+      "EtherChannel",
+      "DTP",
+      "STP"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 150
+  },
+  {
+    "q": "Quel est l’effet de la saisie de la commande de configuration <code>ip dhcp snooping limit rate 6</code> sur un commutateur ?",
+    "opts": [
+      "Il affiche les associations d’adresses IP-MAC pour les interfaces de commutateur.",
+      "Il active la sécurité des ports globalement sur le commutateur.",
+      "Il restreint le nombre de messages de découverte, par seconde, à recevoir sur l’interface.",
+      "Il apprend dynamiquement l’adresse L2 et la copie dans la configuration en cours."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 154
+  },
+  {
+    "q": "Quel est l’effet de la saisie de la commande de configuration ip arp inspection validate src-mac sur un commutateur ?",
+    "opts": [
+      "Il vérifie l’adresse L2 source dans l’en-tête Ethernet par rapport à l’adresse L2 de l’expéditeur dans le corps ARP.",
+      "Cela désactive tous les ports de jonction.",
+      "Il affiche les associations d’adresses IP-MAC pour les interfaces de commutateur.",
+      "Il active le portfast sur une interface de commutateur spécifique."
+    ],
+    "answer": [
+      0
+    ],
+    "num": 156
+  },
+  {
+    "q": "Quelle longueur d’adresse et de préfixe est utilisée lors de la configuration d’une route statique IPv6 par défaut ?",
+    "opts": [
+      "::/0",
+      "FF02::1/8",
+      "0.0.0.0/0",
+      "::1/128"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 158
+  },
+  {
+    "q": "Quelles sont les deux caractéristiques de Cisco Express Forwarding (CEF) ? (choisitet deux.)",
+    "opts": [
+      "Lorsqu’un paquet arrive sur une interface de routeur, il est transmis au plan de contrôle où le processeur fait correspondre l’adresse de destination avec une entrée de table de routage correspondante.",
+      "Il s’agit du mécanisme de transfert le plus rapide sur les routeurs Cisco et les commutateurs multicouches.",
+      "Avec cette méthode de commutation, les informations de flux pour un paquet sont stockées dans le cache à commutation rapide pour transférer les futurs paquets vers la même destination sans intervention du processeur.",
+      "Les paquets sont transférés en fonction des informations contenues dans le FIB et d’un tableau de contiguïté.",
+      "Lorsqu’un paquet arrive sur une interface de routeur, il est transmis au plan de contrôle où le processeur recherche une correspondance dans le cache à commutation rapide."
+    ],
+    "answer": [
+      1,
+      3
+    ],
+    "multi": true,
+    "num": 159
+  },
+  {
+    "q": "Quel terme décrit le rôle d’un commutateur Cisco dans le contrôle d’accès basé sur les ports 802.1X ?",
+    "opts": [
+      "agent",
+      "suppliant",
+      "authentificateur",
+      "serveur d’authentification"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 160
+  },
+  {
+    "q": "Quelle solution Cisco permet d’éviter les attaques d’usurpation d’identité ARP et d’empoisonnement ARP ?",
+    "opts": [
+      "Inspection ARP dynamique",
+      "Protection des sources IP",
+      "Snooping DHCP",
+      "Sécurité des ports"
+    ],
+    "answer": [
+      0
+    ],
+    "num": 161
+  },
+  {
+    "q": "Quel est l’avantage de PVST+ ?",
+    "opts": [
+      "PVST+ optimise les performances sur le réseau grâce à la sélection automatique du pont racine.",
+      "PVST+ réduit la consommation de bande passante par rapport aux implémentations traditionnelles de STP qui utilisent CST.",
+      "PVST+ nécessite moins de cycles CPU pour tous les commutateurs du réseau.",
+      "PVST+ optimise les performances sur le réseau grâce au partage de charge."
+    ],
+    "answer": [
+      3
+    ],
+    "num": 162
+  },
+  {
+    "q": "Quel protocole ou quelle technologie utilise un routeur de secours pour assumer la responsabilité du transfert de paquets si le routeur actif tombe en panne ?",
+    "opts": [
+      "EtherChannel",
+      "DTP",
+      "HSRP",
+      "VTP"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 163
+  },
+  {
+    "q": "Quelle action a lieu lorsque l’adresse MAC source d’une trame entrant dans un commutateur est dans la table d’adresses MAC ?",
+    "opts": [
+      "Le commutateur transfère la trame hors du port spécifié.",
+      "Le commutateur met à jour la minuterie d’actualisation de l’entrée.",
+      "Le commutateur remplace l’ancienne entrée et utilise le port le plus récent.",
+      "Le commutateur ajoute une entrée de table d’adresses MAC pour l’adresse MAC de destination et le port de sortie."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 165
+  },
+  {
+    "q": "Une petite maison d’édition a une conception de réseau telle que lorsqu’une diffusion est envoyée sur le réseau local, 200 appareils reçoivent la diffusion transmise. Comment l’administrateur réseau peut-il réduire le nombre d’appareils recevant du trafic de diffusion ?",
+    "opts": [
+      "Ajoutez plus de commutateurs afin que moins d’appareils soient sur un commutateur particulier.",
+      "Remplacez les commutateurs par des commutateurs dotés de plus de ports par commutateur. Cela permettra à plus d’appareils sur un commutateur particulier.",
+      "Segmentez le réseau local en réseaux locaux plus petits et acheminez entre eux.*",
+      "Remplacez au moins la moitié des commutateurs par des concentrateurs pour réduire la taille du domaine de diffusion."
+    ],
+    "answer": [
+      2
+    ],
+    "num": 166
+  },
+  {
+    "q": "Qu’est-ce qui définit une route hôte sur un routeur Cisco ?",
+    "opts": [
+      "L’adresse lien-local est ajoutée automatiquement à la table de routage en tant que route hôte IPv6.",
+      "Une configuration de route hôte statique IPv4 utilise une adresse IP de destination d’un appareil spécifique et un masque de sous-réseau /32.",
+      "Une route hôte est désignée par un C dansla table de routage.",
+      "Une route hôte IPv6 statique doit inclure le type d’interface et le numéro d’interface du routeur du prochain saut."
+    ],
+    "answer": [
+      1
+    ],
+    "num": 167
+  },
+  {
+    "q": "Quoi d’autre est requis lors de la configuration d’une route statique IPv6 à l’aide d’une adresse lien-local de prochain saut ?",
+    "opts": [
+      "distance administrative",
+      "adresse IP du routeur voisin",
+      "numéro de réseau et masque de sous-réseau sur l’interface du routeur voisin",
+      "numéro et type d’interface"
+    ],
+    "answer": [
+      3
+    ],
+    "num": 168
+  },
+  {
+    "q": "Un technicien configure un réseau sans fil pour une petite entreprise à l’aide d’un routeur sans fil SOHO. Quelles sont les deux méthodes d’authentification utilisées si le routeur est configuré avec WPA2 ? (Choisissez deux réponses.)",
+    "opts": [
+      "personnel",
+      "AES",
+      "TKIP",
+      "WEP",
+      "entreprise"
+    ],
+    "answer": [
+      0,
+      4
+    ],
+    "multi": true,
+    "num": 169
+  },
+  {
+    "q": "Un PC a envoyé un message RS à un routeur IPv6 connecté au même réseau. Quelles sont les deux informations que le routeur enverra au client ? (Choisissez deux réponses.)",
+    "opts": [
+      "longueur du préfixe",
+      "masque de sous-réseau en notation décimale à points",
+      "nom de domaine",
+      "distance administrative",
+      "préfixe",
+      "Adresse IP du serveur DNS"
+    ],
+    "answer": [
+      0,
+      4
+    ],
+    "multi": true,
+    "num": 171
+  },
+  {
+    "q": "Lorsqu’ils assistent à une conférence, les participants utilisent des ordinateurs portables pour la connectivité réseau. Lorsqu’un orateur invité tente de se connecter au réseau, l’ordinateur portable ne parvient pas à afficher les réseaux sans fil disponibles. Le point d’accès doit fonctionner dans quel mode ?",
+    "opts": [
+      "mixte",
+      "passif",
+      "actif",
+      "ouvrir"
+    ],
+    "answer": [
+      2
+    ],
+    "num": 172
+  },
+  {
+    "q": "Quels sont les trois composants combinés pour former un identifiant de pont ?",
+    "opts": [
+      "ID système étendu",
+      "coût",
+      "Adresse IP",
+      "priorité du pont",
+      "Adresse MAC",
+      "ID de port"
+    ],
+    "answer": [
+      0,
+      3,
+      4
+    ],
+    "multi": true,
+    "num": 173
+  }
+];
+
+
+let userAnswers = {};
+let answered = 0;
+let lives = 3;
+let wrongCount = 0;
+
+const letters = ['A','B','C','D','E','F'];
+
+function buildQuiz() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  userAnswers = {};
+  answered = 0;
+  lives = 3;
+  wrongCount = 0;
+  updateHearts();
+  updateProgress();
+
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `card-${qi}`;
+
+    const isMulti = q.multi === true;
+
+    let optionsHtml = q.opts.map((opt, oi) => `
+      <div class="option" id="opt-${qi}-${oi}" onclick="selectOption(${qi}, ${oi}, ${isMulti})">
+        <span class="opt-letter">${letters[oi]}</span>
+        <span class="opt-text">${opt}</span>
+      </div>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="question-header">
+        <span class="q-number">Q${String(qi+1).padStart(2,'0')}</span>
+        <div>
+          <div class="q-text">${q.q}</div>
+        </div>
+      </div>
+      <div class="options" id="opts-${qi}">${optionsHtml}</div>
+      ${isMulti ? `<button class="validate-btn" id="validate-${qi}" onclick="validateMulti(${qi})">Valider ma sélection</button>` : ''}
+      <div class="feedback" id="feedback-${qi}"></div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+function updateHearts() {
+  for (let i = 0; i < 3; i++) {
+    const el = document.getElementById(`heart-${i}`);
+    if (!el) continue;
+    if (i < lives) {
+      el.classList.remove('lost');
+      el.textContent = '❤️';
+    } else {
+      el.classList.add('lost');
+      el.textContent = '🖤';
+    }
+  }
+}
+
+function selectOption(qi, oi, isMulti) {
+  const q = questions[qi];
+  if (document.getElementById(`opt-${qi}-0`).classList.contains('locked')) return;
+
+  if (!isMulti) {
+    // single
+    q.opts.forEach((_, i) => {
+      document.getElementById(`opt-${qi}-${i}`).classList.remove('selected');
+    });
+    document.getElementById(`opt-${qi}-${oi}`).classList.add('selected');
+    userAnswers[qi] = [oi];
+    lockAndCheck(qi, [oi]);
+  } else {
+    // multi: toggle
+    const opt = document.getElementById(`opt-${qi}-${oi}`);
+    if (!userAnswers[qi]) userAnswers[qi] = [];
+    const idx = userAnswers[qi].indexOf(oi);
+    if (idx === -1) {
+      userAnswers[qi].push(oi);
+      opt.classList.add('selected');
+    } else {
+      userAnswers[qi].splice(idx, 1);
+      opt.classList.remove('selected');
+    }
+    // show validate btn if at least 1 selected
+    const btn = document.getElementById(`validate-${qi}`);
+    if (btn) btn.style.display = userAnswers[qi] && userAnswers[qi].length > 0 ? 'block' : 'none';
+  }
+}
+
+function validateMulti(qi) {
+  if (!userAnswers[qi] || userAnswers[qi].length === 0) return;
+  lockAndCheck(qi, userAnswers[qi]);
+  document.getElementById(`validate-${qi}`).style.display = 'none';
+}
+
+function lockAndCheck(qi, selected) {
+  const q = questions[qi];
+  const correct = q.answer;
+  const card = document.getElementById(`card-${qi}`);
+  const feedback = document.getElementById(`feedback-${qi}`);
+
+  // lock all options
+  q.opts.forEach((_, i) => {
+    document.getElementById(`opt-${qi}-${i}`).classList.add('locked');
+  });
+
+  // highlight correct
+  correct.forEach(ci => {
+    document.getElementById(`opt-${qi}-${ci}`).classList.remove('selected');
+    document.getElementById(`opt-${qi}-${ci}`).classList.add('correct-answer');
+  });
+
+  const isCorrect = arraysEqual(selected.slice().sort(), correct.slice().sort());
+
+  if (!isCorrect) {
+    selected.forEach(si => {
+      const el = document.getElementById(`opt-${qi}-${si}`);
+      if (!correct.includes(si)) el.classList.add('wrong-answer');
+    });
+    card.classList.add('answered-wrong');
+    feedback.className = 'feedback incorrect';
+    wrongCount++;
+    lives--;
+    updateHearts();
+    feedback.textContent = `✗ Mauvaise réponse. La bonne réponse est surlignée en vert. (${lives} vie${lives > 1 ? 's' : ''} restante${lives > 1 ? 's' : ''})`;
+  } else {
+    card.classList.add('answered-correct');
+    feedback.className = 'feedback correct';
+    feedback.textContent = '✓ Bonne réponse !';
+  }
+  feedback.style.display = 'block';
+
+  answered++;
+  updateProgress();
+
+  if (lives <= 0) {
+    document.getElementById('go-q').textContent = answered;
+    setTimeout(() => {
+      document.getElementById('gameover-overlay').classList.add('show');
+    }, 800);
+  }
+}
+
+function arraysEqual(a, b) {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+function updateProgress() {
+  const pct = Math.round((answered / questions.length) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `${answered} / ${questions.length}`;
+
+  const correct = Object.keys(userAnswers).filter(qi => {
+    const q = questions[qi];
+    const sel = userAnswers[qi] || [];
+    return arraysEqual(sel.slice().sort(), q.answer.slice().sort());
+  }).length;
+  document.getElementById('score-live').textContent = answered > 0 ? `Score : ${correct}/${answered}` : 'Score : —';
+}
+
+function showResults() {
+  let correct = 0, wrong = 0, skip = 0;
+  questions.forEach((q, qi) => {
+    const sel = userAnswers[qi];
+    if (!sel || sel.length === 0) {
+      skip++;
+    } else if (arraysEqual(sel.slice().sort(), q.answer.slice().sort())) {
+      correct++;
+    } else {
+      wrong++;
+    }
+  });
+
+  const pct = Math.round((correct / questions.length) * 100);
+  document.getElementById('quiz-main').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('res-good').textContent = correct;
+  document.getElementById('res-bad').textContent = wrong;
+  document.getElementById('res-skip').textContent = skip;
+
+  let title, sub;
+  if (pct >= 80) { title = '🎉 Excellent travail !'; sub = 'Tu maîtrises bien le cours SRWE v7.'; }
+  else if (pct >= 60) { title = '👍 Pas mal !'; sub = 'Encore quelques révisions et tu seras prêt.'; }
+  else { title = '📚 À réviser !'; sub = 'Relis le cours CCNA 2 SRWE et recommence.'; }
+
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-sub').textContent = sub;
+
+  // animate circle
+  const circle = document.querySelector('.result-circle');
+  circle.style.background = `conic-gradient(var(--accent) 0deg, var(--accent2) ${pct * 3.6}deg, var(--border) ${pct * 3.6}deg, var(--border) 360deg)`;
+}
+
+function restartQuiz() {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-main').style.display = 'block';
+  document.getElementById('gameover-overlay').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  buildQuiz();
+}
+
+// Init
+buildQuiz();
+</script>
+</body>
+</html>
